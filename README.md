@@ -12,6 +12,8 @@ Shared workspace for the agent context-compaction eval (KiNFiSH, Dagmawi, Sophie
 ## Dropped (do not cite)
 - "CompactionBench" and "APEC": not found on arXiv or ScholarXIV, retracted. Numbers that came with them (-25.4% cost, "7.8% of sessions = 44.2% of tokens") are dropped too.
 
+See DESIGN.md for the objective, metrics and arms.
+
 ## Eval plan (open)
 - eval_harness.py: four arms + eviction attack
 - grade the 7 constraint categories separately, not pass/fail
