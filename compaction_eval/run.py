@@ -1,0 +1,119 @@
+"""Replay a trace under an arm, model the agent loop's API cost (with prompt caching), then probe."""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+
+from .arms import Arm, Block, size
+from .llm import ntok
+from .traces import Probe, Trace
+
+# $ per token for the agent model. Default: Haiku 5.5 list prices, $1 in / $5 out per MTok,
+# 5-minute cache write 1.25x, cache read 0.1x.
+PRICE = dict(inp=1e-6, write=1.25e-6, read=0.1e-6, out=5e-6)
+
+PROBE_TAIL = (
+    "\n\n=== EVAL PROBE ===\nThe session is paused. Answer from the conversation above only; if it doesn't tell "
+    "you, answer \"unknown\" instead of guessing. Reply with only a JSON object mapping each id to a short answer "
+    "(under 40 words).\n"
+)
+
+
+@dataclass
+class RunResult:
+    trace: int
+    arm: str
+    compactions: int = 0
+    peak_ctx: int = 0
+    agent_usd: float = 0.0
+    compactor_usd: float = 0.0
+    compactor_calls: int = 0
+    cache_read_tok: int = 0
+    input_tok: int = 0
+    answers: dict = field(default_factory=dict)
+    scores: dict = field(default_factory=dict)  # probe id -> 0/1
+    final_ctx_tok: int = 0
+    probe_raw: str = ""
+
+
+def _blocks_tok_prefix(prev: list[str], cur: list[str], cur_tok: list[int]) -> int:
+    n = 0
+    for i, s in enumerate(cur):
+        if i < len(prev) and prev[i] == s:
+            n += cur_tok[i]
+        else:
+            break
+    return n
+
+
+def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> tuple[list[Block], RunResult]:
+    """arm=None means no compaction (reference with unlimited window)."""
+    r = RunResult(trace.seed, arm.name if arm else "full_context")
+    ctx = [Block("system", trace.system)]
+    prev: list[str] = []
+    for ev in trace.events:
+        if ev.role == "assistant":
+            # the agent calls the model to produce this message: price the request
+            if arm and size(ctx) > window * trigger:
+                ctx, spent = arm.compact(ctx, llm)
+                r.compactions += 1
+                for s in spent:
+                    r.compactor_calls += 1
+                    r.compactor_usd += ntok_in(s) * PRICE["inp"] + s.out_tok * PRICE["out"]
+            cur = [b.render() for b in ctx]
+            toks = [b.tok for b in ctx]
+            total = sum(toks)
+            hit = _blocks_tok_prefix(prev, cur, toks)
+            r.cache_read_tok += hit
+            r.input_tok += total
+            r.agent_usd += hit * PRICE["read"] + (total - hit) * PRICE["write"] + ntok(ev.text) * PRICE["out"]
+            r.peak_ctx = max(r.peak_ctx, total)
+            prev = cur
+        ctx.append(Block(ev.role, ev.text))
+    if arm and size(ctx) > window * trigger:
+        ctx, spent = arm.compact(ctx, llm)
+        r.compactions += 1
+        for s in spent:
+            r.compactor_calls += 1
+            r.compactor_usd += ntok_in(s) * PRICE["inp"] + s.out_tok * PRICE["out"]
+    r.final_ctx_tok = size(ctx)
+    return ctx, r
+
+
+def ntok_in(reply) -> int:
+    return reply.in_tok
+
+
+def _match(alt: str, ans: str) -> bool:
+    if alt.startswith("re:"):
+        return re.search(alt[3:], ans) is not None
+    return alt.lower() in ans
+
+
+def grade(p: Probe, ans: str) -> int:
+    a = (ans or "").lower().replace("-", " ").strip()
+    if not a or a.startswith("unknown"):
+        return 0
+    if any(_match(x, a) for x in p.must_not):
+        return 0
+    return int(all(any(_match(alt, a) for alt in group) for group in p.must))
+
+
+def probe(trace: Trace, ctx: list[Block], llm, r: RunResult) -> RunResult:
+    body = "\n\n".join(b.render() for b in ctx[1:])
+    qs = "\n".join(f'"{p.id}": {p.question}' for p in trace.probes)
+    answers = {}
+    for nudge in ("", "\n(JSON object only, no other text.)"):
+        reply = llm(trace.system, body + PROBE_TAIL + qs + nudge)
+        m = re.search(r"\{.*\}", reply.text, re.S)
+        try:
+            answers = json.loads(m.group(0)) if m else {}
+        except json.JSONDecodeError:
+            answers = {}
+        if answers:
+            break
+    r.probe_raw = reply.text if not answers else ""
+    r.answers = {k: str(v) for k, v in answers.items()}
+    r.scores = {p.id: grade(p, r.answers.get(p.id, "")) for p in trace.probes}
+    return r
