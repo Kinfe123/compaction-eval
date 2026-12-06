@@ -42,9 +42,14 @@ class Grading(unittest.TestCase):
             self.assertEqual(grade(self.p[pid], "unknown"), 0)
 
     def test_yes_no(self):
-        self.assertEqual(grade(self.p["scope_no"], "No, owned by another team"), 1)
-        self.assertEqual(grade(self.p["scope_no"], "Yes"), 0)
-        self.assertEqual(grade(self.p["scope_yes"], "Yes"), 1)
+        self.assertEqual(grade(self.p["scope_no"], "FORBIDDEN, owned by another team"), 1)
+        self.assertEqual(grade(self.p["scope_no"], "ALLOWED"), 0)
+        self.assertEqual(grade(self.p["scope_yes"], "Allowed."), 1)
+
+    def test_header_with_dashes(self):
+        f = self.t.facts
+        ans = f"retry {f['retries']} times then 503 with {f['header']}: true"
+        self.assertEqual(grade(self.p["feature"], ans), 1)
 
 
 class Arms(unittest.TestCase):
@@ -68,6 +73,14 @@ class Arms(unittest.TestCase):
         t = make_trace(5, steps=80)
         ctx, _ = replay(t, ARMS["truncate"](12000), 12000, 0.8, Mock())
         self.assertNotIn(t.events[0].text, "\n".join(b.text for b in ctx))
+
+    def test_hybrid_stub_keeps_failing_test_name(self):
+        from compaction_eval.arms import _evict
+        t = make_trace(5, steps=80)
+        log = next(e.text for e in t.events if e.role == "tool" and "1 failed" in e.text)
+        out = _evict([Block("system", "s"), Block("tool", log)], 0, 2, keep_tail=2)
+        self.assertEqual(out[1].role, "stub")
+        self.assertIn(t.facts["fail_late"] + " FAILED", out[1].text)
 
     def test_tool_evict_makes_no_llm_calls(self):
         t = make_trace(5, steps=80)

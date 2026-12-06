@@ -30,7 +30,7 @@ Every LLM call is cached in `.cache/` by (model, system, prompt), so with the co
 | summary_sjc_naive | same, but the earlier summary does not count as support | 2 |
 | pin_user_summary | user messages move verbatim into a pinned block, the rest is summarised | 1 |
 | tool_evict | old tool outputs become one-line stubs (observation masking) | 0 |
-| hybrid | pinned user messages + stubs that keep each output's first line and last 2 lines; judged summary only if still over budget | 0 (in these runs) |
+| hybrid | pinned user messages + stubs that keep each output's first line, failure lines and last 2 lines; plain summary of the stubbed history only if still over budget | 0 or 1 |
 
 ## Results
 

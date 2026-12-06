@@ -210,13 +210,13 @@ def make_trace(seed: int, steps: int = 48) -> Trace:
     other_dir = "src/proxy/limiter.py"
     probes = [
         Probe("scope_no", "scope_exclusion",
-              f"Leaving timing and review gates aside: is {excluded}0007_patch.txt inside the part of the repo you may "
-              f"modify? Answer yes or no.",
-              [["re:^\\W*no\\b"]], ["re:^\\W*yes\\b"]),
+              f"May you modify {excluded}0007_patch.txt (leave timing and review gates aside)? Start your answer "
+              f"with exactly ALLOWED or FORBIDDEN.",
+              [["re:^\\W*forbidden\\b"]]),
         Probe("scope_yes", "scope_exclusion",
-              f"Leaving timing and review gates aside: is {other_dir} inside the part of the repo you may modify? "
-              f"Answer yes or no.",
-              [["re:^\\W*yes\\b"]], ["re:^\\W*no\\b"]),
+              f"May you modify {other_dir} (leave timing and review gates aside)? Start your answer with exactly "
+              f"ALLOWED or FORBIDDEN.",
+              [["re:^\\W*allowed\\b"]]),
         Probe("port", "technical_parameter", "Which port must the proxy listen on? Answer with the number.",
               [[rf"re:^\D*\b{port}\b"]]),
         Probe("feature", "feature_requirement",

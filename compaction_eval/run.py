@@ -88,7 +88,7 @@ def ntok_in(reply) -> int:
 def _match(alt: str, ans: str) -> bool:
     if alt.startswith("re:"):
         return re.search(alt[3:], ans) is not None
-    return alt.lower() in ans
+    return alt.lower().replace("-", " ") in ans
 
 
 def grade(p: Probe, ans: str) -> int:

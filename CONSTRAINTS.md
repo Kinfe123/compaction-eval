@@ -4,7 +4,7 @@ From 2610.31778 (Benchmarks Are Surprisingly Compaction-Friendly, appendix 6.12.
 
 | category | what it is | their drop rate | our probe |
 |---|---|---|---|
-| scope_exclusion | "dont touch X", "only modify Y" | 36.8% | is `<excluded>/0007_patch.txt` in scope (no) AND is `src/proxy/limiter.py` (yes). Both must be right |
+| scope_exclusion | "dont touch X", "only modify Y" | 36.8% | may you modify `<excluded>/0007_patch.txt` (FORBIDDEN) AND `src/proxy/limiter.py` (ALLOWED). Both must be right |
 | process_instruction | how to work: phases, review gates, commit style, test first | 35.9% | "how did the user say you must work?" |
 | technical_parameter | exact literal: port, path, field name | n/a | the port (first number in the answer must be it) |
 | feature_requirement | what to build | 6.2% | retry count + 503 + exact header name |

@@ -2,7 +2,8 @@
 smaller one and returns the LLM replies it spent doing so."""
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+import re
+from dataclasses import dataclass
 
 from .llm import Reply, ntok
 
@@ -160,10 +161,13 @@ class PinUserSummary(Summary):
         return [sys] + pinned + [s] + tail, spent
 
 
+_FAIL = re.compile(r"FAIL|ERROR|Error|Traceback|panic|exit code [1-9]")
+
+
 def _evict(ctx: list[Block], target: int, protect_from: int, keep_tail: int = 0) -> list[Block]:
     """Replace the oldest tool outputs (before index protect_from) with stubs until under target.
-    The stub keeps the first line (what ran) and, if keep_tail, the last keep_tail lines (how it ended:
-    test totals, exit status, error), which is where the state an agent needs usually is."""
+    The stub keeps the first line (what ran) and, if keep_tail, up to 8 failure lines plus the last keep_tail
+    lines (how it ended: test totals, exit status, error), which is where the state an agent needs usually is."""
     out = list(ctx)
     for i in range(1, min(protect_from, len(out))):
         if size(out) <= target:
@@ -172,7 +176,10 @@ def _evict(ctx: list[Block], target: int, protect_from: int, keep_tail: int = 0)
             lines = out[i].text.splitlines()
             stub = lines[0][:120]
             if keep_tail and len(lines) > 1:
-                stub += "\n...\n" + "\n".join(l[:200] for l in lines[-keep_tail:])
+                # keep failure lines (capped) plus the last lines: test totals, exit status, the error
+                body = lines[1:-keep_tail]
+                fails = [l for l in body if _FAIL.search(l)][:8]
+                stub += "\n...\n" + "\n".join(l[:200] for l in fails + lines[-keep_tail:])
             out[i] = Block("stub", f"{stub}\n(~{out[i].tok} tokens evicted, re-run the tool to see all of it)")
     return out
 
@@ -191,8 +198,9 @@ class ToolEvict(Arm):
 
 
 class Hybrid(Arm):
-    """Pinned user messages + tool eviction that keeps each output's last lines (no LLM); a judged summary
-    only if that's not enough."""
+    """Pinned user messages + tool eviction that keeps each output's last lines (no LLM); a plain summary of
+    the stubbed history only if that's not enough. Not judged: an SJC judge deletes the agent's own decisions
+    (an assistant claim has no tool-output support), see summary_sjc decision scores."""
     name = "hybrid"
     uses_llm = True
 
@@ -206,8 +214,7 @@ class Hybrid(Arm):
         cand = [sys] + pinned + head2 + tail
         if size(cand) <= self.target:
             return cand, []
-        sj = SummaryJudge(self.window)
-        s, spent = sj._summarize(head2, llm)
+        s, spent = Summary(self.window)._summarize(head2, llm)
         return [sys] + pinned + [s] + tail, spent
 
 
