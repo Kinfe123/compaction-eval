@@ -8,6 +8,9 @@ Shared workspace for the agent context-compaction eval (KiNFiSH, Dagmawi, Sophie
 - 2606.22528 Governance Decay
 - 2606.11213 CWL
 - 2609.22114 cost attribution
+- 2611.22238 Context Has a Price: masking/summaries change sign with cache price; none of 33 combos beats no compaction at current API prices
+- 2508.21433 The Complexity Trap: observation masking ~ LLM summary on SWE-bench (cost measured at one price)
+- 2601.06007 Don't Break the Cache: prompt caching cuts agent cost 41-80% if the prefix stays stable
 
 ## Dropped (do not cite)
 - "CompactionBench" and "APEC": not found on arXiv or ScholarXIV, retracted. Numbers that came with them (-25.4% cost, "7.8% of sessions = 44.2% of tokens") are dropped too.
