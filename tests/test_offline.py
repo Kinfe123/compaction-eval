@@ -192,7 +192,7 @@ class Stats(unittest.TestCase):
                 d.mkdir()
                 (d / "summary.json").write_text(json.dumps({"args": {"steps": 360, "window": 12000}}))
                 (d / "runs.json").write_text(json.dumps([run]))
-            self.assertIn("| summary | 1 | 1/1 | 2/3 |", report([str(Path(tmp) / "a")]))
+            self.assertIn("| summary | 1/1 [1] | 2/3 [1] | - | - |", report([str(Path(tmp) / "a")]))
             with self.assertRaises(SystemExit):
                 load([str(Path(tmp) / "a"), str(Path(tmp) / "b")])
 
