@@ -118,6 +118,24 @@ class Gaps(unittest.TestCase):
         self.assertEqual(len(r.survival), r.compactions)
         self.assertIn("g_rate", t.facts["needles"])
 
+    def test_no_delegation_only_drops_the_file_from_user_text(self):
+        a = make_trace(101, 360, hard=True, gaps=True)
+        b = make_trace(101, 360, hard=True, gaps=True, delegation=False)
+        self.assertEqual(a.facts["rate"], b.facts["rate"])
+        self.assertEqual([p.question for p in a.probes], [p.question for p in b.probes])
+        users = "\n".join(e.text for e in b.events if e.role == "user")
+        self.assertNotIn("partner_limits", users)
+        self.assertNotIn("file wins", users)
+        self.assertIn(f"rate limit is {b.facts['rate_old']} requests per minute", users)
+        diff = [(x.role, x.tag) for x, y in zip(a.events, b.events) if x.text != y.text]
+        self.assertEqual(len(a.events), len(b.events))
+        self.assertEqual(sorted(diff), [("assistant", ""), ("user", "hard")])  # the rate message + "Reading ..."
+        tools = [e.text for e in b.events if e.role == "tool"]
+        self.assertEqual(tools, [e.text for e in a.events if e.role == "tool"])
+        arm = ARMS["hybrid_ledger_slots"](12000)
+        replay(b, arm, 12000, 0.8, Mock())
+        self.assertEqual(arm.slots["rate_limit"][0], str(b.facts["rate"]))  # slots never look at user text
+
 
 class Slots(unittest.TestCase):
     def test_schema_parses_whitelisted_config_fields_only(self):

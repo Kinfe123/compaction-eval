@@ -33,7 +33,7 @@ def seeds(spec: str) -> list[int]:
 
 
 def one(seed: int, arm_name: str, args, llm):
-    trace = make_trace(seed, args.steps, hard=args.hard, gaps=args.gaps)
+    trace = make_trace(seed, args.steps, hard=args.hard, gaps=args.gaps, delegation=not args.no_delegation)
     if arm_name == "no_context":
         _, r = replay(trace, None, args.window, args.trigger, llm)
         r.arm = "no_context"
@@ -206,6 +206,8 @@ def main(argv=None):
     ap.add_argument("--hard", action="store_true", help="hard mode: 21 rules over 7 noisy user messages, one update")
     ap.add_argument("--gaps", action="store_true", help="with --hard: add the ledger review gaps (buried correction, "
                     "negation, override via tool read, stale-value probes)")
+    ap.add_argument("--no-delegation", action="store_true", help="with --gaps: the user states the rate limit "
+                    "value only, never names config/partner_limits.toml or says the file wins")
     ap.add_argument("--model", default="haiku", help="model for agent probes and the compactor")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--mock", action="store_true", help="offline backend, no API calls")

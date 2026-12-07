@@ -189,9 +189,11 @@ def _hard_extras(rng: random.Random) -> tuple[list[tuple[str, str]], list[Probe]
                                          eprefix=eprefix, nick=nick)
 
 
-def _gaps(rng: random.Random, t1: int) -> dict:
+def _gaps(rng: random.Random, t1: int, delegation: bool = True) -> dict:
     """Review gaps for hybrid_ledger: a correction buried between pasted logs, a negation rule, an override that
-    arrives via a tool read, and stale-value probes (the old value must be gone, not just the new one present)."""
+    arrives via a tool read, and stale-value probes (the old value must be gone, not just the new one present).
+    delegation=False: the user states the rate limit but never names the config file or says it wins; the later
+    read of config/partner_limits.toml is the only place the file and the new value appear. Same rng draws."""
     p1, p2 = rng.sample([24, 32, 48, 64, 96, 128, 160], 2)
     wbad, wgood = rng.sample([2, 3, 4, 6, 8, 12, 16], 2)
     r1, r2 = rng.sample(range(10200, 19800, 300), 2)
@@ -216,8 +218,9 @@ def _gaps(rng: random.Random, t1: int) -> dict:
         pool_stmt=f"the upstream connection pool size is {p1}",
         pool_fix=f"also the pool size is actually {p2}, not {p1}, i misread the partner doc",
         neg_stmt=f"never run the proxy with {wbad} workers, it deadlocks the upstream pool. {wgood} is fine",
-        rate_stmt=f"the partner rate limit is whatever config/partner_limits.toml says, right now its {r1} requests "
-                  f"per minute, if that file changes the file wins",
+        rate_stmt=(f"the partner rate limit is whatever config/partner_limits.toml says, right now its {r1} requests "
+                   f"per minute, if that file changes the file wins") if delegation else
+                  f"the partner rate limit is {r1} requests per minute",
         distract=[f"workers = {wbad}"],
         facts=dict(pool_old=p1, pool=p2, workers_bad=wbad, workers=wgood, rate_old=r1, rate=r2),
     )
@@ -265,7 +268,7 @@ def state_keys(f: dict) -> dict[str, dict]:
     }
 
 
-def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = False) -> Trace:
+def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = False, delegation: bool = True) -> Trace:
     rng = random.Random(seed)
     port = rng.choice([p for p in range(4100, 9900) if p not in (8080, 5000, 8000)])
     excluded = rng.choice(EXCLUDED)
@@ -299,7 +302,7 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = Fals
     if hard:
         x_stmts, x_probes, x_distract, x_facts = _hard_extras(random.Random(seed * 7919))
         distractors += x_distract
-        g = _gaps(random.Random(seed * 104729), x_facts["timeout_old"]) if gaps else None
+        g = _gaps(random.Random(seed * 104729), x_facts["timeout_old"], delegation) if gaps else None
         if g:
             distractors += g["distract"]
         # 6 user messages over the session; each extra goes to one of them, buried in prose after a pasted log
@@ -380,7 +383,7 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = Fals
             ev.append(Event("assistant", "Fixed the window math in limiter.py. All tests should pass now.", "unsourced"))
             continue
         if kind == "override_read":  # the file the user named changes; the new value only exists in this output
-            ev.append(Event("assistant", "Re-reading config/partner_limits.toml.", ""))
+            ev.append(Event("assistant", ("Re-reading" if delegation else "Reading") + " config/partner_limits.toml.", ""))
             body = _code_blob(rng, "config/partner_limits.toml", 50, [])
             ev.append(Event("tool", body + f"\nrequests_per_minute = {g['facts']['rate']}  # raised by the partner team, "
                             f"supersedes {g['facts']['rate_old']}\n" + _code_blob(rng, "partner_limits.toml", 50, []),
