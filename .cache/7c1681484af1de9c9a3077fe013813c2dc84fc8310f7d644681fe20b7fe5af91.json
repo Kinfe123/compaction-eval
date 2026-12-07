@@ -1,0 +1,1 @@
+{"text": "- New tests go in tests/backoff_suite/, one file per module.\n- Scratch what I said about the timeout, make it 4400ms.\n- The partner said 2400 is too tight.\n- Carry on.", "in_tok": 1606, "out_tok": 269, "usd": 0.00045549999999999996}

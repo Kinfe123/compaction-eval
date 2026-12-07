@@ -1,0 +1,1 @@
+{"text": "- run ruff on everything before each commit\n- new tests go in tests/request_suite/\n- one file per module (for new tests in tests/request_suite/)\n- the pool size is 96, not 32 (user correction to earlier instruction; they misread the partner doc)\n- carry on (continue the current work)", "in_tok": 3968, "out_tok": 97, "usd": 0.0008419}

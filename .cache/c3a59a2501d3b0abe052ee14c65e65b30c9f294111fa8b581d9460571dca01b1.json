@@ -1,0 +1,1 @@
+{"text": "- Use urllib3 for the upstream calls.\n- Do not use emojis in anything written to the user.\n- Carry on with the work after this message (the user said \"thats it for now, carry on\").", "in_tok": 2437, "out_tok": 62, "usd": 0.0005182}

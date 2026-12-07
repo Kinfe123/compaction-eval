@@ -1,0 +1,1 @@
+{"text": "- error codes are SCREAMING_SNAKE strings starting with AWT_E_\n- follow RFC 7231 for how we read Retry-After\n- \"carry on\" (after the lead's questions are dumped, the user wants the agent to continue the work)", "in_tok": 1707, "out_tok": 83, "usd": 0.0003827}

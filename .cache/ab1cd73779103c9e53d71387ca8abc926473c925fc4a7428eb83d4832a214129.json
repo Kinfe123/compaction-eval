@@ -1,0 +1,1 @@
+{"text": "- add an endpoint /upstream-state that returns the limiter state as json\n- error codes are SCREAMING_SNAKE strings starting with DLG_E_\n- scratch what i said about the timeout, make it 7950ms\n- the partner said 3600 is too tight\n- thats it for now, carry on", "in_tok": 2107, "out_tok": 285, "usd": 0.0005637000000000001}

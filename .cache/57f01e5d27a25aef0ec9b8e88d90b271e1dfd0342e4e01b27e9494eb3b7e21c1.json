@@ -1,0 +1,1 @@
+{"text": "- add an endpoint /burst-state that returns the limiter state as json\n- only ever edit files under src/proxy/ and tests/, nothing else in the repo\n- thats it for now, carry on", "in_tok": 2372, "out_tok": 64, "usd": 0.0005062}

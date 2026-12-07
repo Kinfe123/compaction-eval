@@ -1,0 +1,1 @@
+{"text": "- use aiohttp for the upstream calls\n- new tests go in tests/span_suite/, one file per module\n- make the timeout 5450ms (replaces the earlier timeout instruction; the partner said 7200 is too tight)\n- carry on", "in_tok": 1840, "out_tok": 81, "usd": 0.00040830000000000006}

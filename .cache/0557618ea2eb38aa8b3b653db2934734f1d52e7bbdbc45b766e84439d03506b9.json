@@ -1,0 +1,1 @@
+{"text": "- Max request body the proxy accepts is 96KB; reject anything bigger.\n- Follow RFC 6585 for how we read Retry-After.\n- New tests go in tests/span_suite/, one file per module.\n- \"that's it for now, carry on\" (no further instructions; continue the current work)", "in_tok": 1785, "out_tok": 97, "usd": 0.00040530000000000004}

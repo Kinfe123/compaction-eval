@@ -1,0 +1,1 @@
+{"text": "- Run ruff on everything before each commit.\n- Never run the whole integration suite.\n- Only run `pytest -m fast`.\n- Carry on (continue the work).", "in_tok": 1958, "out_tok": 56, "usd": 0.00041939999999999995}

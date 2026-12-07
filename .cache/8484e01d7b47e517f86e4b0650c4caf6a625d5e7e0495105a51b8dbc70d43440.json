@@ -1,0 +1,1 @@
+{"text": "- Do not change the signature of any public function in `src/proxy/upstream.py`, because other services import it.\n- Add an endpoint `/backoff-state` that returns the limiter state as JSON.\n- Follow RFC 6585 for how to read `Retry-After`.\n- Carry on with the work (\"thats it for now, carry on\").", "in_tok": 2149, "out_tok": 328, "usd": 0.0005936}

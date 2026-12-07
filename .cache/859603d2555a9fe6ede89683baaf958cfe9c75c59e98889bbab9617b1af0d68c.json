@@ -1,0 +1,1 @@
+{"text": "- Error codes are SCREAMING_SNAKE strings starting with KHE_E_.\n- Use urllib3 for the upstream calls.\n- Never run the whole integration suite; it is slow and flaky.\n- Only run `pytest -m quick`.\n- \"carry on\" (the user is asking the agent to continue after this message).", "in_tok": 2451, "out_tok": 109, "usd": 0.0005445}

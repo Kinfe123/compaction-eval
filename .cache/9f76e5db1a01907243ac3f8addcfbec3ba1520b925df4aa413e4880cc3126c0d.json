@@ -1,0 +1,1 @@
+{"text": "- Follow RFC 9110 for how to read Retry-After.\n- Error codes are SCREAMING_SNAKE strings starting with ZST_E_.\n- Never run the proxy with 6 workers; it deadlocks the upstream pool.\n- 2 workers is fine.\n- Carry on (no further instructions for now).", "in_tok": 2008, "out_tok": 109, "usd": 0.00045589999999999997}

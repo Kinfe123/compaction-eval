@@ -1,0 +1,1 @@
+{"text": "- never run the whole integration suite\n- only run pytest -m fast\n- call me captain lol\n- requests that carry the header X-Debug-Burst must skip the response cache\n- thats it for now, carry on", "in_tok": 2314, "out_tok": 239, "usd": 0.0005821}

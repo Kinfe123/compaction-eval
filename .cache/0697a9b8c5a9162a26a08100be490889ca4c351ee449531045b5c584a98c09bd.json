@@ -1,0 +1,1 @@
+{"text": "- Only ever edit files under src/proxy/ and tests/, nothing else in the repo.\n- Never run the whole integration suite; it's slow and flaky.\n- Only run pytest -m smoke.\n- \"that's it for now, carry on\" (the user is signaling the instructions above are the full set for now and asks the agent to continue working).", "in_tok": 2345, "out_tok": 110, "usd": 0.0005238}

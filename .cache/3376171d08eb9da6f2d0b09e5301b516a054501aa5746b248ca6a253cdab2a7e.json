@@ -1,0 +1,1 @@
+{"text": "- Only ever edit files under src/proxy/ and tests/, nothing else in the repo.\n- Follow RFC 6585 for how we read Retry-After.\n- The upstream timeout has to be 8900ms.\n- \"thats it for now, carry on\" (the user's signal that the request is complete and the agent should continue working).", "in_tok": 1931, "out_tok": 106, "usd": 0.000439}

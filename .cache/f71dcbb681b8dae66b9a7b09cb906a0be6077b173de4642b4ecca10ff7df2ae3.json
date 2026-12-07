@@ -1,0 +1,1 @@
+{"text": "- Run ruff on everything before each commit.\n- The upstream timeout has to be 2550ms.\n- \"carry on\" (continue working after this message).", "in_tok": 1565, "out_tok": 49, "usd": 0.0003373}

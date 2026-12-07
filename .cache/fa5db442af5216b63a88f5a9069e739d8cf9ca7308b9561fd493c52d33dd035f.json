@@ -1,0 +1,1 @@
+{"text": "- New tests go in tests/client_suite/.\n- Use one test file per module.\n- Call the user \"chief.\"\n- Carry on with the current work after this message.", "in_tok": 1600, "out_tok": 324, "usd": 0.0004818}

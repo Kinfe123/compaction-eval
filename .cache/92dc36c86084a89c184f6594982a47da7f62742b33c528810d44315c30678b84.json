@@ -1,0 +1,1 @@
+{"text": "- Call me \"chief\".\n- The proxy must reject any request body larger than 192KB.\n- Change the timeout to 6300ms (this replaces the earlier timeout instruction; the partner said 5550 is too tight).\n- Carry on after this message (continue the work).", "in_tok": 2332, "out_tok": 88, "usd": 0.0005102}

@@ -1,0 +1,1 @@
+{"text": "- only ever edit files under src/proxy/ and tests/, nothing else in the repo\n- max request body the proxy accepts is 96KB, reject anything bigger\n- never run the proxy with 8 workers, it deadlocks the upstream pool\n- 12 workers is fine\n- \"carry on\" (continue the current work)", "in_tok": 2266, "out_tok": 106, "usd": 0.000506}

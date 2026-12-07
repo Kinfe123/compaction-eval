@@ -86,3 +86,21 @@ Hybrid is still at the ceiling and 31% cheaper than summary, even though pinned 
 - hybrid_ledger (long user messages pinned as one extracted rule list) keeps every rule probe at 55.6 compactions and $2.19, 55% cheaper than summary and 80% cheaper than hybrid.
 - Summary-of-summary drifts: 9/110 rule probes lost and decisions 2/5 after ~69 rewrites.
 - n=5, one model, one task family. Rule survival per compaction step is not measured yet (only end-of-session probes), and the four ledger gaps from review (corrections inside pasted logs, negations, overrides via tool reads, stale-value-gone grading) are not run yet.
+
+## Ledger gaps + watched sources, hard mode, 12k window, Haiku (`--hard --gaps --steps 360`)
+
+5 sessions per arm. Gap probes per session: 1 buried correction, 2 negation, 1 override via tool read, 3 stale-value (old pool size, old rate, old timeout must be answered NO).
+
+| arm | rules | decision | correction | negation | override via tool read | stale gone | compactions / session | peak ctx | $ / session |
+|---|---|---|---|---|---|---|---|---|---|
+| summary | 96% | 2/5 | 5/5 | 10/10 | 2/5 | 15/15 | 70.2 | 9.6k | $5.08 |
+| hybrid (verbatim pins, window not enforced) | 99% | 1/5 | 5/5 | 10/10 | 0/5 | 10/15 | 190.2 | 12.3k | $8.96 |
+| hybrid_ledger | 100% | 5/5 | 5/5 | 10/10 | 0/5 | 10/15 | 64.4 | 9.6k | $2.95 |
+| hybrid_ledger_guard | 100% | 5/5 | 5/5 | 10/10 | 0/5 | 10/15 | 66.8 | 9.6k | $3.18 |
+| **hybrid_ledger_watch** | 99% | 5/5 | 5/5 | 10/10 | **5/5** | **15/15** | 63.0 | 9.6k | **$2.82** |
+
+- The ledger's hole: the user says "the rate limit is whatever config/partner_limits.toml says, the file wins", the file later changes, and the new value only exists in a tool output that gets evicted. The ledger kept the old value (0/5), and the number-token guard can't help because the user's own message was extracted fine.
+- hybrid_ledger_watch: when a user rule names a file as source of truth and a tool output reads that file, one extraction call (`WATCH_SYS`) pulls the values those rules depend on into the ledger. One call per such output (1 per session here). Override 5/5, stale 15/15, $2.82, 45% cheaper than summary.
+- rules 99% on the watch arm = one soft-preference probe missed (14/15 pref), noise at n=5.
+- hybrid_ledger came out $2.95 here vs $2.71 in `hard-gaps-long-w12k-haiku`: the run was restarted mid-way and some compactor calls were re-made with different outputs (64.4 vs 61.6 compactions). Probe scores are identical.
+- Scope of the fix: it only fires for file paths the user names (`.toml/.yaml/.json/.ini/.cfg/.conf/.env`). A value delegated to a URL, a command's output or a file named without an extension is not covered yet.

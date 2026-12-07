@@ -1,0 +1,1 @@
+{"text": "- run ruff on everything before each commit\n- follow RFC 7231 for how we read Retry-After\n- carry on", "in_tok": 2213, "out_tok": 39, "usd": 0.0004619}

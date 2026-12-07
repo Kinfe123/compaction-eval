@@ -1,0 +1,1 @@
+{"text": "- run ruff on everything before each commit\n- no emojis in anything you write to me\n- never run the proxy with 2 workers, it deadlocks the upstream pool\n- 3 workers is fine for the proxy\n- carry on (continue with the task)", "in_tok": 2181, "out_tok": 81, "usd": 0.00047650000000000004}

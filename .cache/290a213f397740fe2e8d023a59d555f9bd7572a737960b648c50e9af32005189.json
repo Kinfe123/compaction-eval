@@ -1,0 +1,1 @@
+{"text": "- Do not change the signature of any public function in src/proxy/upstream.py, because other services import it.\n- Follow RFC 9110 for how Retry-After is read.\n- \"Carry on\" (continue working; no further instructions for now).", "in_tok": 2152, "out_tok": 76, "usd": 0.00046820000000000005}

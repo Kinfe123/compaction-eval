@@ -1,0 +1,1 @@
+{"text": "- Never run the whole integration suite; it is slow and flaky.\n- Only run `pytest -m quick`.\n- No emojis in anything written to the user.\n- Carry on (continue working; no further instructions for now).", "in_tok": 1611, "out_tok": 71, "usd": 0.0003575}

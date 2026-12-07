@@ -1,0 +1,1 @@
+{"text": "- no emojis in anything you write to me\n- error codes are SCREAMING_SNAKE strings starting with JSM_E_\n- never run the proxy with 12 workers, it deadlocks the upstream pool\n- 16 is fine\n- carry on", "in_tok": 2393, "out_tok": 267, "usd": 0.0006119000000000001}

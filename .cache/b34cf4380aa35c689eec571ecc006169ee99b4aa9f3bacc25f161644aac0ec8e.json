@@ -1,0 +1,1 @@
+{"text": "- use urllib3 for the upstream calls\n- no emojis in anything you write to me\n- never run the proxy with 4 workers, it deadlocks the upstream pool\n- 6 is fine (worker count for the proxy)\n- carry on (the user said \"thats it for now, carry on\")", "in_tok": 2070, "out_tok": 94, "usd": 6.788e-05}

@@ -1,0 +1,1 @@
+{"text": "- Requests that carry the header X-Debug-Header must skip the response cache.\n- No emojis in anything you write to the user.\n- \"that's it for now, carry on\" (the user is done giving instructions for the moment and wants the agent to continue working).", "in_tok": 2118, "out_tok": 80, "usd": 0.0004634}

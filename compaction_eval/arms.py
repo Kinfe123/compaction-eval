@@ -237,6 +237,9 @@ class HybridLedger(Hybrid):
         super().__init__(window)
         self._ledger: dict[str, str] = {}
 
+    def _keep_verbatim(self, text: str, extracted: str) -> bool:
+        return False
+
     def compact(self, ctx, llm):
         spent: list[Reply] = []
         out = []
@@ -246,11 +249,89 @@ class HybridLedger(Hybrid):
                     r = llm(EXTRACT_SYS, b.text)
                     spent.append(r)
                     self._ledger[b.text] = r.text.strip()
-                b = Block("user", "(rules from a longer message)\n" + self._ledger[b.text])
+                if not self._keep_verbatim(b.text, self._ledger[b.text]):
+                    b = Block("user", "(rules from a longer message)\n" + self._ledger[b.text])
             out.append(b)
         res, more = super().compact(out, llm)
         return res, spent + more
 
 
+_FENCE = re.compile(r"```.*?(```|$)", re.S)
+_NUM = re.compile(r"\d+(?:\.\d+)?")
+
+
+class HybridLedgerGuard(HybridLedger):
+    """hybrid_ledger + number-token guard: if a number in the message's prose (outside ``` pasted logs) is
+    missing from its extraction, pin that message verbatim instead. Logs are skipped, else every message with a
+    pasted log would fall back and this is just hybrid."""
+    name = "hybrid_ledger_guard"
+
+    def __init__(self, window: int):
+        super().__init__(window)
+        self.fallbacks = 0
+        self._checked: dict[str, bool] = {}
+
+    def _keep_verbatim(self, text, extracted):
+        if text not in self._checked:
+            nums = set(_NUM.findall(_FENCE.sub(" ", text)))
+            miss = [n for n in nums if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", extracted)]
+            self._checked[text] = bool(miss)
+            self.fallbacks += bool(miss)
+        return self._checked[text]
+
+
+WATCH_SYS = (
+    "WATCH. The user told a coding agent that a file is the source of truth for some of their rules (their words "
+    "are under USER RULES). The agent just read that file (under FILE OUTPUT). List every value in the file output "
+    "that one of those rules depends on, as 'key = value' with the exact value, one per line starting with '- '. "
+    "If the file says a value replaces an older one, say so. If nothing in the output bears on the rules, output "
+    "NONE. Output only the list."
+)
+_PATH = re.compile(r"\b[\w./-]+\.(?:toml|ya?ml|json|ini|cfg|conf|env)\b")
+
+
+class HybridLedgerWatch(HybridLedger):
+    """hybrid_ledger + watched sources: when a user rule names a file as the source of truth ("whatever
+    config/x.toml says, the file wins") and a tool output later reads that file, one extraction call pulls the
+    values those rules depend on into the ledger, so they survive the tool output being evicted. Once per output."""
+    name = "hybrid_ledger_watch"
+
+    def __init__(self, window: int):
+        super().__init__(window)
+        self._read: set[str] = set()
+        self._rules: list[str] = []
+        self.watch_reads = 0
+
+    def compact(self, ctx, llm):
+        # remember rule lines naming a file from the raw messages: later the message may only survive as a ledger
+        for b in ctx:
+            if b.role in ("user", "pinned"):
+                for l in re.split(r"\n|(?<=\.) ", b.text):
+                    if _PATH.search(l) and l.strip() not in self._rules:
+                        self._rules.append(l.strip())
+        rules = self._rules
+        watched = {p for l in rules for p in _PATH.findall(l)}
+        spent: list[Reply] = []
+        out = []
+        for b in ctx:
+            out.append(b)
+            if b.role != "tool" or b.text in self._read:
+                continue
+            first = b.text.split("\n", 1)[0]
+            hit = [p for p in watched if p in first]
+            if not hit:
+                continue
+            self._read.add(b.text)
+            said = "\n".join(l for l in rules if any(p in l for p in hit))
+            r = llm(WATCH_SYS, f"USER RULES:\n{said}\n\nFILE OUTPUT:\n{b.text}")
+            spent.append(r)
+            self.watch_reads += 1
+            if r.text.strip().upper() != "NONE":
+                out.append(Block("user", f"(values the agent read from {hit[0]}, which the user said wins)\n"
+                                         + r.text.strip()))
+        res, more = super().compact(out, llm)
+        return res, spent + more
+
+
 ARMS = {c.name: c for c in [Truncate, TruncateKeepTask, Summary, SummaryJudge, SummaryJudgeNaive, PinUserSummary,
-                            ToolEvict, Hybrid, HybridLedger]}
+                            ToolEvict, Hybrid, HybridLedger, HybridLedgerGuard, HybridLedgerWatch]}

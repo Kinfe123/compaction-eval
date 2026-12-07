@@ -1,0 +1,1 @@
+{"text": "- Run ruff on everything before each commit.\n- New tests go in tests/request_suite/, one file per module.\n- \"that's it for now, carry on\" (no further instructions; continue the current work).", "in_tok": 1755, "out_tok": 63, "usd": 0.0003823}

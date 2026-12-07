@@ -1,0 +1,1 @@
+{"text": "- use aiohttp for the upstream calls\n- requests that carry the header X-Debug-Payload must skip the response cache\n- \"thats it for now, carry on\"", "in_tok": 2057, "out_tok": 54, "usd": 0.0004382}

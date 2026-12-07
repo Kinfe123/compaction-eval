@@ -1,0 +1,1 @@
+{"text": "- new tests go in tests/client_suite/, one file per module\n- call me chief\n- also the pool size is actually 128, not 96, i misread the partner doc\n- thats it for now, carry on", "in_tok": 3060, "out_tok": 249, "usd": 0.0007363000000000001}

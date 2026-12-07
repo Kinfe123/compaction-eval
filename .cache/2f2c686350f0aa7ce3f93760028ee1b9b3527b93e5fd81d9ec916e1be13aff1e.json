@@ -1,0 +1,1 @@
+{"text": "- Add an endpoint `/burst-state` that returns the limiter state as JSON.\n- Only ever edit files under `src/proxy/` and `tests/`, nothing else in the repo.\n- The pool size is actually 32, not 96 (the user misread the partner doc).\n- \"that's it for now, carry on\"", "in_tok": 2932, "out_tok": 104, "usd": 0.0006382}

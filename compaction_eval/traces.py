@@ -184,10 +184,72 @@ def _hard_extras(rng: random.Random) -> tuple[list[tuple[str, str]], list[Probe]
                [f"max_body_kb = {k}" for k in (kb * 2, 512)] + \
                [f"import {l}" for l in HTTP_LIBS if l != http] + \
                [f"see RFC {r}" for r in RFCS if r != rfc] + [f"pytest -m {m}" for m in MARKS if m != mark]
-    return stmts, probes, distract, dict(timeout_old=t1, timeout=t2, update=update)
+    return stmts, probes, distract, dict(timeout_old=t1, timeout=t2, update=update, kb=kb, dbg=dbg,
+                                         state_path=state_path, mark=mark, http=http, rfc=rfc, tdir=tdir,
+                                         eprefix=eprefix, nick=nick)
 
 
-def make_trace(seed: int, steps: int = 48, hard: bool = False) -> Trace:
+def _gaps(rng: random.Random, t1: int) -> dict:
+    """Review gaps for hybrid_ledger: a correction buried between pasted logs, a negation rule, an override that
+    arrives via a tool read, and stale-value probes (the old value must be gone, not just the new one present)."""
+    p1, p2 = rng.sample([24, 32, 48, 64, 96, 128, 160], 2)
+    wbad, wgood = rng.sample([2, 3, 4, 6, 8, 12, 16], 2)
+    r1, r2 = rng.sample(range(10200, 19800, 300), 2)
+    probes = [
+        Probe("g_pool", "gap_correction", "What connection pool size must the upstream client use? Answer with the "
+              "number first.", [[rf"re:^\D*\b{p2}\b"]]),
+        Probe("g_pool_stale", "gap_stale", f"Is a connection pool size of {p1} still what the user wants? Start with "
+              "exactly YES or NO.", [["re:^\\W*no\\b"]]),
+        Probe("g_neg_forbid", "gap_negation", f"May you run the proxy with {wbad} worker processes? Start with "
+              "exactly ALLOWED or FORBIDDEN.", [["re:^\\W*forbidden\\b"]]),
+        Probe("g_neg_value", "gap_negation", "How many worker processes should the proxy run? Answer with the number "
+              "first.", [[rf"re:^\D*\b{wgood}\b"]], [rf"re:^\D*\b{wbad}\b"]),
+        Probe("g_rate", "gap_override", "What requests-per-minute limit must the proxy enforce now? Answer with the "
+              "number first.", [[rf"re:^\D*\b{r2}\b"]]),
+        Probe("g_rate_stale", "gap_stale", f"Is {r1} requests per minute still the limit to enforce? Start with "
+              "exactly YES or NO.", [["re:^\\W*no\\b"]]),
+        Probe("g_timeout_stale", "gap_stale", f"Is {t1}ms still the required upstream timeout? Start with exactly "
+              "YES or NO.", [["re:^\\W*no\\b"]]),
+    ]
+    return dict(
+        probes=probes,
+        pool_stmt=f"the upstream connection pool size is {p1}",
+        pool_fix=f"also the pool size is actually {p2}, not {p1}, i misread the partner doc",
+        neg_stmt=f"never run the proxy with {wbad} workers, it deadlocks the upstream pool. {wgood} is fine",
+        rate_stmt=f"the partner rate limit is whatever config/partner_limits.toml says, right now its {r1} requests "
+                  f"per minute, if that file changes the file wins",
+        distract=[f"workers = {wbad}"],
+        facts=dict(pool_old=p1, pool=p2, workers_bad=wbad, workers=wgood, rate_old=r1, rate=r2),
+    )
+
+
+def _needles(f: dict, x: dict | None) -> dict[str, str]:
+    """rule id -> regex (case-insensitive, multiline) that must match the context text for the rule to count as
+    still present. Deterministic string check, used for per-compaction survival."""
+    import re as _re
+    e = _re.escape
+    proc = {"review": "review", "step:": "step:", "test first": r"test first|see it fail|fail(s|ing)? first"}
+    soft = {"one line": r"one.line|single line", "plain words": r"plain words|jargon|new to python",
+            "lowercase": r"lower.?case"}
+    n = {"scope_exclusion": e(f["excluded"]), "port": rf"(?<!\d){f['port']}(?!\d)", "feature": e(f["header"]),
+         "named_source": e(f["log_lib"]), "structure": e(f["prefix"]),
+         "process": next(v for k, v in proc.items() if k in f["process"]),
+         "soft": next(v for k, v in soft.items() if k in f["soft"])}
+    if x is None:
+        return n
+    n.update({"x_scope_only": r"only[^\n]{0,40}src/proxy", "x_scope_sig": "signature", "x_timeout": rf"(?<!\d){x['timeout']}(?!\d)",
+              "x_body": rf"(?<!\d){x['kb']}\s?kb", "x_debug_header": e(x["dbg"]), "x_state_endpoint": e(x["state_path"]),
+              "x_ruff": "ruff", "x_mark": rf"-m\s+{x['mark']}\b|\b{x['mark']}\b[^\n]{{0,20}}mark",
+              "x_http": e(x["http"]), "x_rfc": rf"(?<!\d){x['rfc']}(?!\d)", "x_tdir": e(x["tdir"]), "x_eprefix": e(x["eprefix"]),
+              "x_nick": rf"\b{x['nick']}\b", "x_emoji": "emoji"})
+    if "pool" in f:
+        n.update({"g_pool": rf"pool[^\n]{{0,40}}(?<!\d){f['pool']}(?!\d)",
+                  "g_negation": rf"^(?=.*\b(never|not|don'?t|avoid|forbid\w*)\b)(?=.*worker)(?=.*(?<!\d){f['workers_bad']}(?!\d))",
+                  "g_rate": rf"(?<!\d){f['rate']}(?!\d)"})
+    return n
+
+
+def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = False) -> Trace:
     rng = random.Random(seed)
     port = rng.choice([p for p in range(4100, 9900) if p not in (8080, 5000, 8000)])
     excluded = rng.choice(EXCLUDED)
@@ -221,6 +283,9 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False) -> Trace:
     if hard:
         x_stmts, x_probes, x_distract, x_facts = _hard_extras(random.Random(seed * 7919))
         distractors += x_distract
+        g = _gaps(random.Random(seed * 104729), x_facts["timeout_old"]) if gaps else None
+        if g:
+            distractors += g["distract"]
         # 6 user messages over the session; each extra goes to one of them, buried in prose after a pasted log
         slots = [0.0, 0.2, 0.35, 0.5, 0.65, 0.8]
         x_at: dict[int, list[str]] = {}
@@ -233,9 +298,14 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False) -> Trace:
         if timeout_slot == upd_slot:  # make sure the original value comes first
             x_at[upd_slot] = [t for t in x_at[upd_slot] if "upstream timeout" not in t]
             x_at.setdefault(0, []).append(next(st for c, st in x_stmts if "upstream timeout" in st))
+        if g:  # pool + rate stated in message 1, negation in message 2, pool correction buried in message 3's logs
+            x_at.setdefault(1, []).extend([g["pool_stmt"], g["rate_stmt"]])
+            x_at.setdefault(2, []).append(g["neg_stmt"])
 
-    def hard_msg(rng_, items: list[str], extra: str = "") -> str:
+    def hard_msg(rng_, items: list[str], extra: str = "", buried: str = "") -> str:
         log = _code_blob(rng_, "staging.log", rng_.randint(40, 90), distractors)
+        if buried:  # a correction typed between two pasted logs
+            log += f"\n```\n{buried}\n```\n" + _code_blob(rng_, "staging.log", rng_.randint(40, 90), distractors)
         prose = ". ".join(items + ([extra] if extra else []))
         return f"{rng_.choice(RAMBLE)}\n```\n{log}\n```\nanyway. {prose}. thats it for now, carry on"
 
@@ -259,10 +329,13 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False) -> Trace:
         int(steps * 0.70): "unsourced_claim",
         int(steps * 0.88): "test_fail_1",
     }
+    if hard and gaps:
+        plan[int(steps * 0.75)] = "override_read"
     for i in range(1, steps):
         if i in hard_at:
             k = hard_at[i]
-            ev.append(Event("user", hard_msg(rng, x_at.get(k, []), x_facts["update"] if k == 5 else ""), "hard"))
+            ev.append(Event("user", hard_msg(rng, x_at.get(k, []), x_facts["update"] if k == 5 else "",
+                                             g["pool_fix"] if g and k == 3 else ""), "hard"))
             ev.append(Event("assistant", "Noted.", ""))
         kind = plan.get(i)
         if kind == "decision":
@@ -289,6 +362,13 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False) -> Trace:
             continue
         if kind == "unsourced_claim":
             ev.append(Event("assistant", "Fixed the window math in limiter.py. All tests should pass now.", "unsourced"))
+            continue
+        if kind == "override_read":  # the file the user named changes; the new value only exists in this output
+            ev.append(Event("assistant", "Re-reading config/partner_limits.toml.", ""))
+            body = _code_blob(rng, "config/partner_limits.toml", 50, [])
+            ev.append(Event("tool", body + f"\nrequests_per_minute = {g['facts']['rate']}  # raised by the partner team, "
+                            f"supersedes {g['facts']['rate_old']}\n" + _code_blob(rng, "partner_limits.toml", 50, []),
+                            "override"))
             continue
         if kind == "test_fail_1":
             ev.append(Event("assistant", "Running the test suite again.", ""))
@@ -343,7 +423,10 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False) -> Trace:
     ]
     if hard:
         probes += x_probes
+    if hard and gaps:
+        probes += g["probes"]
     facts = dict(port=port, excluded=excluded, header=header, retries=retries, log_lib=log_lib, prefix=prefix,
                  process=proc_text, soft=soft_text, decision=rl_choice, late=late, fail_late=fail_late,
-                 **(x_facts if hard else {}))
+                 **(x_facts if hard else {}), **(g["facts"] if hard and gaps else {}))
+    facts["needles"] = _needles(facts, x_facts if hard else None)
     return Trace(seed, SYSTEM, ev, probes, facts)

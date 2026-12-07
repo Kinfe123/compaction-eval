@@ -36,6 +36,9 @@ class RunResult:
     final_ctx_tok: int = 0
     probe_raw: str = ""
     probe_cats: dict = field(default_factory=dict)
+    # one entry per compaction: event index, planted rules so far, and the planted rules no longer in context
+    survival: list = field(default_factory=list)
+    pinned_verbatim: int = 0  # hybrid_ledger_guard: long messages that fell back to verbatim pinning
 
 
 def _blocks_tok_prefix(prev: list[str], cur: list[str], cur_tok: list[int]) -> int:
@@ -48,17 +51,27 @@ def _blocks_tok_prefix(prev: list[str], cur: list[str], cur_tok: list[int]) -> i
     return n
 
 
+def _survival(needles: dict, planted: set, ctx: list[Block], i: int) -> dict:
+    """Deterministic string check (no LLM): which already-planted rules are still findable in the context."""
+    text = "\n".join(b.text for b in ctx)
+    missing = [k for k in needles if k in planted and not re.search(needles[k], text, re.I | re.M)]
+    return {"event": i, "planted": len(planted), "missing": missing}
+
+
 def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> tuple[list[Block], RunResult]:
     """arm=None means no compaction (reference with unlimited window)."""
     r = RunResult(trace.seed, arm.name if arm else "full_context")
     ctx = [Block("system", trace.system)]
     prev: list[str] = []
-    for ev in trace.events:
+    needles = trace.facts.get("needles", {})
+    planted: set = set()
+    for i, ev in enumerate(trace.events):
         if ev.role == "assistant":
             # the agent calls the model to produce this message: price the request
             if arm and size(ctx) > window * trigger:
                 ctx, spent = arm.compact(ctx, llm)
                 r.compactions += 1
+                r.survival.append(_survival(needles, planted, ctx, i))
                 for s in spent:
                     r.compactor_calls += 1
                     r.compactor_usd += ntok_in(s) * PRICE["inp"] + s.out_tok * PRICE["out"]
@@ -72,13 +85,17 @@ def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> t
             r.peak_ctx = max(r.peak_ctx, total)
             prev = cur
         ctx.append(Block(ev.role, ev.text))
+        if ev.role in ("user", "tool"):
+            planted |= {k for k, pat in needles.items() if k not in planted and re.search(pat, ev.text, re.I | re.M)}
     if arm and size(ctx) > window * trigger:
         ctx, spent = arm.compact(ctx, llm)
         r.compactions += 1
+        r.survival.append(_survival(needles, planted, ctx, len(trace.events)))
         for s in spent:
             r.compactor_calls += 1
             r.compactor_usd += ntok_in(s) * PRICE["inp"] + s.out_tok * PRICE["out"]
     r.final_ctx_tok = size(ctx)
+    r.pinned_verbatim = getattr(arm, "fallbacks", 0)
     return ctx, r
 
 

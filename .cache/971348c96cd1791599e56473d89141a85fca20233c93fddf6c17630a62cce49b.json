@@ -1,0 +1,1 @@
+{"text": "- use httpx for the upstream calls\n- never run the whole integration suite\n- only run pytest -m unit\n- never run the proxy with 8 workers\n- 6 workers is fine\n- carry on", "in_tok": 1744, "out_tok": 65, "usd": 0.0003811}

@@ -1,0 +1,1 @@
+{"text": "- Only ever edit files under src/proxy/ and tests/, nothing else in the repo.\n- Max request body the proxy accepts is 96KB; reject anything bigger.\n- \"carry on\" (continue the work after this message).", "in_tok": 2006, "out_tok": 75, "usd": 0.00043850000000000003}

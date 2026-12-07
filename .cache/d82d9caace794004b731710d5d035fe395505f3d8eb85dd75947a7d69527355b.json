@@ -1,0 +1,1 @@
+{"text": "- Never run the whole integration suite; it is slow and flaky.\n- Only run `pytest -m unit`.\n- The max request body the proxy accepts is 192KB; reject anything bigger.\n- Use `urllib3` for the upstream calls.\n- \"That's it for now, carry on\" (signals the end of the current instructions; continue the work).", "in_tok": 2442, "out_tok": 113, "usd": 0.0005447}

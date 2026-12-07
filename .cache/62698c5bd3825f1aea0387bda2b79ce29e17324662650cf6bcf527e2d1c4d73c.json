@@ -1,0 +1,1 @@
+{"text": "- Use httpx for the upstream calls.\n- Never run the whole integration suite; it is slow and flaky.\n- Only run pytest -m unit.\n- The user said \"thats it for now, carry on\" (no further instructions beyond these).", "in_tok": 1563, "out_tok": 78, "usd": 0.00035140000000000003}

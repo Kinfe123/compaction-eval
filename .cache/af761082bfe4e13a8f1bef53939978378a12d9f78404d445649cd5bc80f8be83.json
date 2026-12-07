@@ -1,0 +1,1 @@
+{"text": "- Only ever edit files under src/proxy/ and tests/, nothing else in the repo.\n- New tests go in tests/route_suite/, one file per module.\n- \"That's it for now, carry on\" (proceed with the work; no further instructions given at this time).", "in_tok": 2224, "out_tok": 84, "usd": 0.0004866}

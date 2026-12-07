@@ -1,0 +1,1 @@
+{"text": "- add an endpoint /payload-state that returns the limiter state as json\n- scratch what i said about the timeout, make it 8700ms (replaces the earlier timeout instruction)\n- the partner said 7350 is too tight\n- \"thats it for now, carry on\"", "in_tok": 2000, "out_tok": 87, "usd": 0.00044330000000000004}

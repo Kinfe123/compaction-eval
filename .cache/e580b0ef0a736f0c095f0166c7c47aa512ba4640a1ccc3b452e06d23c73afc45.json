@@ -1,0 +1,1 @@
+{"text": "- never run the whole integration suite, it's slow and flaky\n- only run pytest -m unit\n- add an endpoint /request-state that returns the limiter state as json\n- scratch what i said about the timeout, make it 9650ms\n- the partner said 8900 is too tight\n- thats it for now, carry on", "in_tok": 1957, "out_tok": 281, "usd": 0.0005317000000000001}

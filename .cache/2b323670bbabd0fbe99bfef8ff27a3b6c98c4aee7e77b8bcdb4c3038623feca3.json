@@ -1,0 +1,1 @@
+{"text": "- New tests go in tests/client_suite/, one file per module.\n- Call the user \"chief\".\n- The pool size is actually 128, not 96 (the user misread the partner doc).\n- \"carry on\" \u2014 the user wants the agent to continue after this message (no further instruction beyond that).", "in_tok": 3741, "out_tok": 91, "usd": 0.0007935}

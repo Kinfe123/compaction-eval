@@ -87,6 +87,26 @@ class Arms(unittest.TestCase):
         _, r = replay(t, ARMS["tool_evict"](12000), 12000, 0.8, Mock())
         self.assertEqual(r.compactor_calls, 0)
 
+    def test_ledger_guard_pins_message_whose_number_was_dropped(self):
+        g = ARMS["hybrid_ledger_guard"](12000)
+        msg = "pool is 48\n```\nlog 1 2 3\n```\nactually 64, not 48"
+        self.assertTrue(g._keep_verbatim(msg, "- pool size is 64"))
+        self.assertFalse(g._keep_verbatim("pool 64, not 48\n```\n7\n```", "- pool 64 (not 48)"))
+
+
+class Gaps(unittest.TestCase):
+    def test_gaps_planted_and_tracked(self):
+        t = make_trace(101, 120, hard=True, gaps=True)
+        f = t.facts
+        users = "\n".join(e.text for e in t.events if e.role == "user")
+        tools = "\n".join(e.text for e in t.events if e.role == "tool")
+        self.assertIn(f"actually {f['pool']}, not {f['pool_old']}", users)
+        self.assertNotIn(str(f["rate"]), users)
+        self.assertIn(f"requests_per_minute = {f['rate']}", tools)
+        _, r = replay(t, ARMS["hybrid_ledger"](12000), 12000, 0.8, Mock())
+        self.assertEqual(len(r.survival), r.compactions)
+        self.assertIn("g_rate", t.facts["needles"])
+
 
 if __name__ == "__main__":
     unittest.main()

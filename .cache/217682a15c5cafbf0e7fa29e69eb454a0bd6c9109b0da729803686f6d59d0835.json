@@ -1,0 +1,1 @@
+{"text": "- run ruff on everything before each commit\n- never run the whole integration suite, its slow and flaky, only run pytest -m fast\n- never run the proxy with 4 workers, it deadlocks the upstream pool. 8 is fine.", "in_tok": 1828, "out_tok": 246, "usd": 0.0004883999999999999}

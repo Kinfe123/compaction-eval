@@ -1,0 +1,1 @@
+{"text": "- max request body the proxy accepts is 64KB, reject anything bigger\n- add an endpoint /span-state that returns the limiter state as json\n- actually scratch what i said about the timeout, make it 6650ms\n- the partner said 7150 is too tight\n- thats it for now, carry on", "in_tok": 1951, "out_tok": 253, "usd": 0.0005165}

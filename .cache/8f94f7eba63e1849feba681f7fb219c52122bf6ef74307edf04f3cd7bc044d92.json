@@ -1,0 +1,1 @@
+{"text": "- run ruff on everything before each commit\n- don't change the signature of any public function in src/proxy/upstream.py, other services import it\n- \"carry on\" (continue the work after this message)", "in_tok": 2045, "out_tok": 59, "usd": 0.0004383000000000001}

@@ -1,0 +1,1 @@
+{"text": "- Error codes are SCREAMING_SNAKE strings starting with AWT_E_.\n- Follow RFC 7231 for how we read Retry-After.\n- Carry on (continue with the current work).", "in_tok": 2317, "out_tok": 68, "usd": 5.735e-05}

@@ -1,0 +1,1 @@
+{"text": "- Don't change the signature of any public function in src/proxy/upstream.py, because other services import it.\n- The upstream timeout has to be 7150ms.\n- \"carry on\" (continue working after this message; the user has stated nothing else for now)", "in_tok": 1530, "out_tok": 78, "usd": 0.00034480000000000003}

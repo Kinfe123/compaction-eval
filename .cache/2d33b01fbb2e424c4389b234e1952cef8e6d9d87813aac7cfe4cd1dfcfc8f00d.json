@@ -1,0 +1,1 @@
+{"text": "- dont fix it yet just keep it in mind (the thing that broke on friday)\n- also the pool size is actually 160, not 64, i misread the partner doc\n- run ruff on everything before each commit\n- the upstream timeout has to be 2550ms\n- thats it for now, carry on", "in_tok": 3087, "out_tok": 389, "usd": 0.0008117}

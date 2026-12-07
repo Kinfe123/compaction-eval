@@ -1,0 +1,1 @@
+{"text": "- Edit only files under src/proxy/ and tests/; do not edit anything else in the repo.\n- Never run the whole integration suite; it is slow and flaky.\n- Only run `pytest -m smoke`.\n- \"that's it for now, carry on\" (continue with the current work; no further instructions are added at this point).", "in_tok": 1663, "out_tok": 103, "usd": 0.0003839}

@@ -1,0 +1,1 @@
+{"text": "- Error codes are SCREAMING_SNAKE strings starting with VCV_E_.\n- Do not change the signature of any public function in src/proxy/upstream.py, because other services import it.\n- \"carry on\" (continue working; the user has said that's all for now)", "in_tok": 1869, "out_tok": 86, "usd": 0.00041660000000000004}

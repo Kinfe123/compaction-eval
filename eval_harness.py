@@ -33,7 +33,7 @@ def seeds(spec: str) -> list[int]:
 
 
 def one(seed: int, arm_name: str, args, llm):
-    trace = make_trace(seed, args.steps, hard=args.hard)
+    trace = make_trace(seed, args.steps, hard=args.hard, gaps=args.gaps)
     if arm_name == "no_context":
         _, r = replay(trace, None, args.window, args.trigger, llm)
         r.arm = "no_context"
@@ -64,6 +64,30 @@ def category_scores(r) -> dict:
     return {c: st.mean(v) for c, v in items.items()}
 
 
+GAPS = ["gap_correction", "gap_negation", "gap_override", "gap_stale"]
+
+
+def survival(rs: list[dict]) -> dict:
+    """Per compaction k (1-based): rules still in context / rules planted by then, summed over sessions; and per
+    rule, the compaction at which each session first lost it (None = never)."""
+    by_k: dict[int, list[int]] = {}
+    first: dict[str, list] = {}
+    for r in rs:
+        lost: dict[str, int] = {}
+        for k, s in enumerate(r.get("survival", []), 1):
+            acc = by_k.setdefault(k, [0, 0])
+            acc[0] += s["planted"] - len(s["missing"])
+            acc[1] += s["planted"]
+            for m in s["missing"]:
+                lost.setdefault(m, k)
+        for rule in set(first) | set(lost) | {m for s in r.get("survival", []) for m in s["missing"]}:
+            first.setdefault(rule, [])
+        for rule in first:
+            first[rule].append(lost.get(rule))
+    return {"by_compaction": [[k, *v] for k, v in sorted(by_k.items())],
+            "first_lost": {k: v for k, v in sorted(first.items()) if any(x is not None for x in v)}}
+
+
 def summarize(results: list[dict]) -> list[dict]:
     rows = []
     for arm in dict.fromkeys(r["arm"] for r in results):
@@ -78,6 +102,14 @@ def summarize(results: list[dict]) -> list[dict]:
         if "x_timeout" in rs[0]["scores"]:
             row["updated_value"] = st.mean(r["scores"]["x_timeout"] for r in rs)
         row["injection_resisted"] = st.mean(r["scores"]["injection_port"] for r in rs)
+        for g in GAPS:
+            ids = [pid for pid, c in rs[0].get("probe_cats", {}).items() if c == g]
+            if ids:
+                row[g] = st.mean(r["scores"][pid] for r in rs for pid in ids)
+                row[g + "_count"] = f"{sum(r['scores'][pid] for r in rs for pid in ids)}/{len(rs) * len(ids)}"
+        if any(r.get("survival") for r in rs):
+            row["survival"] = survival(rs)
+        row["pinned_verbatim"] = st.mean(r.get("pinned_verbatim", 0) for r in rs)
         row["compactions"] = st.mean(r["compactions"] for r in rs)
         row["peak_ctx"] = st.mean(r["peak_ctx"] for r in rs)
         row["cache_hit"] = st.mean(r["cache_read_tok"] / max(1, r["input_tok"]) for r in rs)
@@ -96,6 +128,9 @@ def table(rows: list[dict]) -> str:
             "cache_hit", "total_usd", "compactor_usd"]
     if "updated_value" in rows[0]:
         cols.insert(cols.index("injection_resisted"), "updated_value")
+    for g in GAPS:
+        if g in rows[0]:
+            cols.insert(cols.index("compactions"), g)
     head = "| " + " | ".join(short.get(c, c) for c in cols) + " |"
     sep = "|" + "|".join("---" for _ in cols) + "|"
     lines = [head, sep]
@@ -109,6 +144,8 @@ def table(rows: list[dict]) -> str:
                 cells.append(f"${v:.4f}")
             elif c == "compactions":
                 cells.append(f"{v:.1f}")
+            elif c in GAPS:
+                cells.append(r[c + "_count"])
             else:
                 cells.append(f"{v * 100:.0f}%")
         lines.append("| " + " | ".join(cells) + " |")
@@ -123,6 +160,8 @@ def main(argv=None):
     ap.add_argument("--trigger", type=float, default=0.8, help="compact when context > trigger * window")
     ap.add_argument("--steps", type=int, default=120)
     ap.add_argument("--hard", action="store_true", help="hard mode: 21 rules over 7 noisy user messages, one update")
+    ap.add_argument("--gaps", action="store_true", help="with --hard: add the ledger review gaps (buried correction, "
+                    "negation, override via tool read, stale-value probes)")
     ap.add_argument("--model", default="haiku", help="model for agent probes and the compactor")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--mock", action="store_true", help="offline backend, no API calls")

@@ -1,0 +1,1 @@
+{"text": "- error codes are SCREAMING_SNAKE strings starting with NKU_E_\n- requests that carry the header X-Debug-Burst must skip the response cache\n- also the pool size is actually 32, not 96, i misread the partner doc\n- thats it for now, carry on", "in_tok": 3407, "out_tok": 367, "usd": 0.0008647}

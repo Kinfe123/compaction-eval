@@ -1,0 +1,1 @@
+{"text": "- Never run the whole integration suite; it is slow and flaky.\n- Only run `pytest -m fast`.\n- Call the user \"captain\".\n- Requests that carry the header `X-Debug-Burst` must skip the response cache.\n- \"thats it for now, carry on\"", "in_tok": 1942, "out_tok": 320, "usd": 0.0005482000000000001}

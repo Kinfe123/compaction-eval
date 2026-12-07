@@ -1,0 +1,1 @@
+{"text": "- The upstream timeout has to be 7500ms.\n- Run ruff on everything before each commit.\n- Use urllib3 for the upstream calls.\n- \"That's it for now, carry on\" (no further requests at this time; continue the current work).", "in_tok": 1578, "out_tok": 79, "usd": 0.0003549}

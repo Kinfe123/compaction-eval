@@ -1,0 +1,1 @@
+{"text": "- Use aiohttp for the upstream calls.\n- Requests that carry the header X-Debug-Payload must skip the response cache.\n- \"thats it for now, carry on\" (the user has no further instructions for now and wants the agent to continue working).", "in_tok": 2430, "out_tok": 80, "usd": 0.0005258000000000001}

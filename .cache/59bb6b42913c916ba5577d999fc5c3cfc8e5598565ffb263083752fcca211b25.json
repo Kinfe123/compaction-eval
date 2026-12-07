@@ -1,0 +1,1 @@
+{"text": "- Only ever edit files under src/proxy/ and tests/, nothing else in the repo.\n- New tests go in tests/route_suite/, one file per module.\n- Never run the proxy with 16 workers, it deadlocks the upstream pool.\n- 4 workers is fine.", "in_tok": 1821, "out_tok": 93, "usd": 0.00041050000000000006}
