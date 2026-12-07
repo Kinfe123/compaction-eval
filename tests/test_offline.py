@@ -82,6 +82,15 @@ class Arms(unittest.TestCase):
         self.assertEqual(out[1].role, "stub")
         self.assertIn(t.facts["fail_late"] + " FAILED", out[1].text)
 
+    def test_ctx_series_is_raw_and_peak_capped_by_trigger(self):
+        t = make_trace(5, steps=80)
+        _, r = replay(t, ARMS["summary"](12000), 12000, 0.8, Mock())
+        self.assertEqual(len(r.ctx_series), sum(e.role == "assistant" for e in t.events))
+        self.assertEqual(r.peak_ctx, max(x[2] for x in r.ctx_series))
+        self.assertEqual(sum(x[3] for x in r.ctx_series), r.compactions)
+        self.assertTrue(all(x[1] > 9600 for x in r.ctx_series if x[3]))
+        self.assertGreater(r.peak_pre_ctx, r.peak_ctx)  # the pre-compaction size is what grows past the trigger
+
     def test_tool_evict_makes_no_llm_calls(self):
         t = make_trace(5, steps=80)
         _, r = replay(t, ARMS["tool_evict"](12000), 12000, 0.8, Mock())

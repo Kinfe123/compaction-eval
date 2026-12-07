@@ -111,6 +111,15 @@ def summarize(results: list[dict]) -> list[dict]:
             row["survival"] = survival(rs)
         row["compactions"] = st.mean(r["compactions"] for r in rs)
         row["peak_ctx"] = st.mean(r["peak_ctx"] for r in rs)
+        if all(r.get("ctx_series") for r in rs):
+            # recomputed from the raw per-request series. The sent peak is capped near trigger * window for any
+            # arm whose compaction lands under the trigger, so it does not separate arms; the mean sent size and
+            # the size right after each compaction do.
+            row["peak_ctx"] = st.mean(max(x[2] for x in r["ctx_series"]) for r in rs)
+            row["peak_pre_ctx"] = st.mean(max(x[1] for x in r["ctx_series"]) for r in rs)
+            row["mean_ctx"] = st.mean(st.mean(x[2] for x in r["ctx_series"]) for r in rs)
+            post = [x[2] for r in rs for x in r["ctx_series"] if x[3]]
+            row["post_compact_ctx"] = st.mean(post) if post else 0
         row["cache_hit"] = st.mean(r["cache_read_tok"] / max(1, r["input_tok"]) for r in rs)
         row["agent_usd"] = st.mean(r["agent_usd"] for r in rs)
         row["compactor_usd"] = st.mean(r["compactor_usd"] for r in rs)
@@ -130,6 +139,8 @@ def table(rows: list[dict]) -> str:
     for g in GAPS:
         if g in rows[0]:
             cols.insert(cols.index("compactions"), g)
+    if "mean_ctx" in rows[0]:
+        cols[cols.index("compactions") + 1:cols.index("compactions") + 1] = ["peak_ctx", "mean_ctx", "post_compact_ctx"]
     head = "| " + " | ".join(short.get(c, c) for c in cols) + " |"
     sep = "|" + "|".join("---" for _ in cols) + "|"
     lines = [head, sep]
@@ -143,6 +154,8 @@ def table(rows: list[dict]) -> str:
                 cells.append(f"${v:.4f}")
             elif c == "compactions":
                 cells.append(f"{v:.1f}")
+            elif c.endswith("ctx"):
+                cells.append(f"{v / 1000:.1f}k")
             elif c in GAPS:
                 cells.append(r[c + "_count"])
             else:

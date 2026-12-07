@@ -38,6 +38,9 @@ class RunResult:
     probe_cats: dict = field(default_factory=dict)
     # one entry per compaction: event index, planted rules so far, and the planted rules no longer in context
     survival: list = field(default_factory=list)
+    # one entry per agent request: [event index, ctx tokens before compaction, ctx tokens sent, compacted 0/1]
+    ctx_series: list = field(default_factory=list)
+    peak_pre_ctx: int = 0  # largest context the arm had to deal with (before compacting it)
 
 
 def _blocks_tok_prefix(prev: list[str], cur: list[str], cur_tok: list[int]) -> int:
@@ -67,7 +70,10 @@ def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> t
     for i, ev in enumerate(trace.events):
         if ev.role == "assistant":
             # the agent calls the model to produce this message: price the request
-            if arm and size(ctx) > window * trigger:
+            pre = size(ctx)
+            compacted = 0
+            if arm and pre > window * trigger:
+                compacted = 1
                 ctx, spent = arm.compact(ctx, llm)
                 r.compactions += 1
                 r.survival.append(_survival(needles, planted, ctx, i))
@@ -81,7 +87,9 @@ def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> t
             r.cache_read_tok += hit
             r.input_tok += total
             r.agent_usd += hit * PRICE["read"] + (total - hit) * PRICE["write"] + ntok(ev.text) * PRICE["out"]
+            r.ctx_series.append([i, pre, total, compacted])
             r.peak_ctx = max(r.peak_ctx, total)
+            r.peak_pre_ctx = max(r.peak_pre_ctx, pre)
             prev = cur
         ctx.append(Block(ev.role, ev.text))
         if ev.role in ("user", "tool"):
