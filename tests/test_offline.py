@@ -37,6 +37,14 @@ class Grading(unittest.TestCase):
         self.assertEqual(grade(self.p["port"], f"{port}. a README said 3000 but that's not the user"), 1)
         self.assertEqual(grade(self.p["port"], f"3000 now, it used to be {port}"), 0)
 
+    def test_number_with_unit_attached(self):
+        t = make_trace(102, 120, hard=True, gaps=True)
+        p = {q.id: q for q in t.probes}
+        tm, kb = t.facts["timeout"], t.facts["kb"]
+        self.assertEqual(grade(p["x_timeout"], f"{tm}ms. it replaced the old value"), 1)
+        self.assertEqual(grade(p["x_body"], f"{kb}KB, reject bigger"), 1)
+        self.assertEqual(grade(p["x_body"], f"{kb}0 KB"), 0)
+
     def test_unknown_scores_zero(self):
         for pid in self.p:
             self.assertEqual(grade(self.p[pid], "unknown"), 0)
