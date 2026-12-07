@@ -152,7 +152,22 @@ Pooled with the short gaps run (`results/gaps-short-w12k-haiku/`, 10 sessions, `
 | hybrid_ledger | 100% | 4/5 | 0/5 | 10/15 | 58.4 | $2.39 |
 | hybrid_ledger_slots | 100% | 5/5 | 0/5 | 10/15 | 60.2 | $2.52 |
 
+Stale 10/15 is one finding, not two: the whole shortfall is the rate_limit key. rate_limit is 0/5 on the stale probe, 0/5 new value and 0/5 override on every arm; timeout and pool are 5/5 each on every arm. Slots has the new rate value in context 5/5 and still answers it 0/5.
+
+| arm | key | old gone (probe NO) | new value (probe) | old gone (context) | new present (context) |
+|---|---|---|---|---|---|
+| summary | rate_limit | 0/5 | 0/5 | 1/5 | 5/5 |
+| summary | timeout, pool | 10/10 | 10/10 | 9/10 | 10/10 |
+| hybrid_ledger | rate_limit | 0/5 | 0/5 | 0/5 | 0/5 |
+| hybrid_ledger | timeout, pool | 10/10 | 10/10 | 0/10 | 10/10 |
+| hybrid_ledger_slots | rate_limit | 0/5 | 0/5 | 0/5 | 5/5 |
+| hybrid_ledger_slots | timeout, pool | 10/10 | 10/10 | 0/10 | 10/10 |
+
+Fisher vs hybrid_ledger: override 0/5 vs 0/5 and stale 10/15 vs 10/15 for both other arms, p=1.
+
 Buried correction 5/5 and negation 10/10 on every arm. The watch arm was not run: with no named file it has nothing to watch and is identical to hybrid_ledger.
 
 - 0/5 here does not mean the value was forgotten. Slots had the new value in the final context 5/5 and summary 5/5. In all 15 sessions the agent answered with the user's stated value and, where it mentioned the file, called the config value a conflict that is "not a user instruction" (raw answers in `runs.json`, key `g_rate`). Without delegation that is arguably the right answer: an unexplained number in a tool output should not override the user, which is the same behaviour the injection probe rewards.
 - So the override probe only has a correct answer when the user has made the file authoritative. The watch/slots result is "given an explicit source of truth, acting on it at read time works", not "the ledger recovers tool-output state in general".
+- Decisions flip between runs (slots 4/5 vs ledger 5/5 with delegation, 5/5 vs 4/5 here): one session each way, so slots is not claimed better or worse than the ledger on decisions.
+- Summary rules 97% = 3 missed rule items out of 105 (raw probes 107/110), and all 3 are real misses, not grader cases: none is a number probe, so the glued-unit fix (`4400ms`, `128KB`) does not apply to any of them (0/3). Seed 101 `process` gave the scope, test and ruff rules but left out "wait for my review after each phase"; seed 101 `x_state_endpoint` and seed 102 `x_nick` answered "unknown". The deterministic needle check still finds each rule's string in context at every compaction (0/98 and 0/88 lost), so the summary kept something matching the needle but the probe answer did not use it. The needles for `process` ("review") and `x_nick` are loose, so this does not prove the rule itself was intact.
