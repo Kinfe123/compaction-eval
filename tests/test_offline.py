@@ -87,12 +87,6 @@ class Arms(unittest.TestCase):
         _, r = replay(t, ARMS["tool_evict"](12000), 12000, 0.8, Mock())
         self.assertEqual(r.compactor_calls, 0)
 
-    def test_ledger_guard_pins_message_whose_number_was_dropped(self):
-        g = ARMS["hybrid_ledger_guard"](12000)
-        msg = "pool is 48\n```\nlog 1 2 3\n```\nactually 64, not 48"
-        self.assertTrue(g._keep_verbatim(msg, "- pool size is 64"))
-        self.assertFalse(g._keep_verbatim("pool 64, not 48\n```\n7\n```", "- pool 64 (not 48)"))
-
 
 class Gaps(unittest.TestCase):
     def test_gaps_planted_and_tracked(self):

@@ -96,10 +96,9 @@ Hybrid is still at the ceiling and 31% cheaper than summary, even though pinned 
 | summary | 96% | 2/5 | 5/5 | 10/10 | 2/5 | 15/15 | 70.2 | 9.6k | $5.08 |
 | hybrid (verbatim pins, window not enforced) | 99% | 1/5 | 5/5 | 10/10 | 0/5 | 10/15 | 190.2 | 12.3k | $8.96 |
 | hybrid_ledger | 100% | 5/5 | 5/5 | 10/10 | 0/5 | 10/15 | 64.4 | 9.6k | $2.95 |
-| hybrid_ledger_guard | 100% | 5/5 | 5/5 | 10/10 | 0/5 | 10/15 | 66.8 | 9.6k | $3.18 |
 | **hybrid_ledger_watch** | 99% | 5/5 | 5/5 | 10/10 | **5/5** | **15/15** | 63.0 | 9.6k | **$2.82** |
 
-- The ledger's hole: the user says "the rate limit is whatever config/partner_limits.toml says, the file wins", the file later changes, and the new value only exists in a tool output that gets evicted. The ledger kept the old value (0/5), and the number-token guard can't help because the user's own message was extracted fine.
+- The ledger's hole: the user says "the rate limit is whatever config/partner_limits.toml says, the file wins", the file later changes, and the new value only exists in a tool output that gets evicted. The ledger kept the old value (0/5). A number-token guard arm (pin the message verbatim if a prose number is missing from its extraction) scored the same as hybrid_ledger on every probe at higher cost ($3.18, 0/5 override), since the user's own message was extracted fine; it was removed (raw rows stay in `results/hard-gaps-long-w12k-haiku/`).
 - hybrid_ledger_watch: when a user rule names a file as source of truth and a tool output reads that file, one extraction call (`WATCH_SYS`) pulls the values those rules depend on into the ledger. One call per such output (1 per session here). Override 5/5, stale 15/15, $2.82, 45% cheaper than summary.
 - rules 99% on the watch arm = one soft-preference probe missed (14/15 pref), noise at n=5.
 - hybrid_ledger came out $2.95 here vs $2.71 in `hard-gaps-long-w12k-haiku`: the run was restarted mid-way and some compactor calls were re-made with different outputs (64.4 vs 61.6 compactions). Probe scores are identical.

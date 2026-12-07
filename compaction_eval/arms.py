@@ -237,9 +237,6 @@ class HybridLedger(Hybrid):
         super().__init__(window)
         self._ledger: dict[str, str] = {}
 
-    def _keep_verbatim(self, text: str, extracted: str) -> bool:
-        return False
-
     def compact(self, ctx, llm):
         spent: list[Reply] = []
         out = []
@@ -249,35 +246,10 @@ class HybridLedger(Hybrid):
                     r = llm(EXTRACT_SYS, b.text)
                     spent.append(r)
                     self._ledger[b.text] = r.text.strip()
-                if not self._keep_verbatim(b.text, self._ledger[b.text]):
-                    b = Block("user", "(rules from a longer message)\n" + self._ledger[b.text])
+                b = Block("user", "(rules from a longer message)\n" + self._ledger[b.text])
             out.append(b)
         res, more = super().compact(out, llm)
         return res, spent + more
-
-
-_FENCE = re.compile(r"```.*?(```|$)", re.S)
-_NUM = re.compile(r"\d+(?:\.\d+)?")
-
-
-class HybridLedgerGuard(HybridLedger):
-    """hybrid_ledger + number-token guard: if a number in the message's prose (outside ``` pasted logs) is
-    missing from its extraction, pin that message verbatim instead. Logs are skipped, else every message with a
-    pasted log would fall back and this is just hybrid."""
-    name = "hybrid_ledger_guard"
-
-    def __init__(self, window: int):
-        super().__init__(window)
-        self.fallbacks = 0
-        self._checked: dict[str, bool] = {}
-
-    def _keep_verbatim(self, text, extracted):
-        if text not in self._checked:
-            nums = set(_NUM.findall(_FENCE.sub(" ", text)))
-            miss = [n for n in nums if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", extracted)]
-            self._checked[text] = bool(miss)
-            self.fallbacks += bool(miss)
-        return self._checked[text]
 
 
 WATCH_SYS = (
@@ -334,4 +306,4 @@ class HybridLedgerWatch(HybridLedger):
 
 
 ARMS = {c.name: c for c in [Truncate, TruncateKeepTask, Summary, SummaryJudge, SummaryJudgeNaive, PinUserSummary,
-                            ToolEvict, Hybrid, HybridLedger, HybridLedgerGuard, HybridLedgerWatch]}
+                            ToolEvict, Hybrid, HybridLedger, HybridLedgerWatch]}

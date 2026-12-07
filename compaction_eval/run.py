@@ -38,7 +38,6 @@ class RunResult:
     probe_cats: dict = field(default_factory=dict)
     # one entry per compaction: event index, planted rules so far, and the planted rules no longer in context
     survival: list = field(default_factory=list)
-    pinned_verbatim: int = 0  # hybrid_ledger_guard: long messages that fell back to verbatim pinning
 
 
 def _blocks_tok_prefix(prev: list[str], cur: list[str], cur_tok: list[int]) -> int:
@@ -95,7 +94,6 @@ def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> t
             r.compactor_calls += 1
             r.compactor_usd += ntok_in(s) * PRICE["inp"] + s.out_tok * PRICE["out"]
     r.final_ctx_tok = size(ctx)
-    r.pinned_verbatim = getattr(arm, "fallbacks", 0)
     return ctx, r
 
 

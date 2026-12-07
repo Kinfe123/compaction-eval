@@ -109,7 +109,6 @@ def summarize(results: list[dict]) -> list[dict]:
                 row[g + "_count"] = f"{sum(r['scores'][pid] for r in rs for pid in ids)}/{len(rs) * len(ids)}"
         if any(r.get("survival") for r in rs):
             row["survival"] = survival(rs)
-        row["pinned_verbatim"] = st.mean(r.get("pinned_verbatim", 0) for r in rs)
         row["compactions"] = st.mean(r["compactions"] for r in rs)
         row["peak_ctx"] = st.mean(r["peak_ctx"] for r in rs)
         row["cache_hit"] = st.mean(r["cache_read_tok"] / max(1, r["input_tok"]) for r in rs)
