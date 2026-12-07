@@ -1,10 +1,10 @@
 ---
-status: DRAFT, not posted. Needs Dagmawi's sign-off (byline, ai_disclosure) and KiNFiSH's ok before it goes to ScholarXIV Journal.
+status: final, not posted. Byline and AI disclosure signed off by Dagmawi Babi.
 ---
 
 # Verbatim Until the Window Competes, Then Extract: What Context Compaction Makes a Coding Agent Forget, and What It Costs
 
-KinfeMichael Tariku, Dagmawi Babi (authors and AI-disclosure to be confirmed)
+KinfeMichael Tariku, Dagmawi Babi
 
 ## Abstract
 
@@ -48,9 +48,9 @@ See RESULTS.md for every table with raw counts. Headlines:
 1. Base traces (120 steps, no `--hard`), 24k and 12k windows, 10 sessions: hybrid matched the ceiling on rules, decision, latest tests and injection; $0.328 vs $0.514 for summary at 24k (-36%), $0.264 vs $0.822 at 12k (-68%). At 12k rolling summary cost more than never compacting.
 2. Observation masking alone lost the latest test result 60% of the time at 24k and collapsed to 17% rule retention at 12k.
 3. The SJC judge deleted the agent's own decisions (decision recall 100% -> 10%, +74% cost); the literal rule (earlier summary is not support) erased compacted facts (rules 100% -> 40%).
-4. Long horizon, hard mode without gaps (`--hard --steps 360`), 12k, 5 sessions: summary 101/110 rules, decisions 2/5, $4.84/session; hybrid 110/110 but peak 14.0k (window not enforced), $10.80; hybrid_ledger 110/110, decisions 4/5, $2.19 (all hard, no-gaps traces; the summary and hybrid_ledger rows were not saved under `results/`).
+4. Long horizon, hard mode without gaps (`--hard --steps 360`), 12k, 5 sessions: summary 101/110 rules, decisions 2/5; hybrid 110/110 but peak 14.0k (window not enforced); hybrid_ledger 110/110, decisions 4/5. Costs for this variant are omitted: the summary, hybrid and hybrid_ledger rows were not saved under `results/`, so their $ figures cannot be traced to a run.
 5. Gaps traces (`--hard --gaps --steps 360`), same setting: buried correction 5/5 and negation 10/10 on every arm. Override via tool read: summary 2/5, hybrid 0/5, hybrid_ledger 0/5, guard 0/5, hybrid_ledger_watch 5/5, hybrid_ledger_slots 5/5 (vs ledger p=0.008). Per session on gaps traces: summary $5.08, hybrid_ledger $2.95 ($2.71 in the first gaps run, which was restarted mid-way), watch $2.82, slots $2.81. Decisions: ledger 5/5, slots 4/5, watch 5/5, summary 2/5; slots vs ledger on decisions is one session and flips in the next run, so no difference is claimed.
-6. No-delegation traces (`--hard --gaps --no-delegation --steps 360`, user states the rate limit but never names the file): override 0/5 on summary, hybrid_ledger and slots, and stale 10/15 on every arm. The stale shortfall is the same key: rate_limit is 0/5 on the stale probe (old value rejected), 0/5 new value and 0/5 override on every arm, while timeout and pool are 5/5 each. Slots has the new rate value in context 5/5 and still answers it 0/5; every agent gave the user's value and called the file value an unconfirmed conflict. Per session on no-delegation traces: summary $5.58, hybrid_ledger $2.39, slots $2.52. Decisions: summary 2/5, hybrid_ledger 4/5, slots 5/5 (again not claimed as a difference). Summary's rules 102/105: three real misses, not grader cases (see RESULTS.md).
+6. No-delegation traces (`--hard --gaps --no-delegation --steps 360`, user states the rate limit but never names the file): override 0/5 on summary, hybrid_ledger and slots, and stale 10/15 on every arm (the 5 misses are all rate_limit; timeout and pool are 5/5 each). The rate_limit probes are asked once per session in one probe call: the new-value answer is scored both as override and as new value, and the old-value probe as stale, so 0/5 old-gone, 0/5 new value and 0/5 override are one behaviour counted three ways, not three findings. Slots has the new rate value in context 5/5 and still answers it 0/5; every agent gave the user's value and called the file value an unconfirmed conflict. Per session on no-delegation traces: summary $5.58, hybrid_ledger $2.39, slots $2.52. Decisions: summary 2/5, hybrid_ledger 4/5, slots 5/5 (again not claimed as a difference). Summary's rules 102/105: three real misses, not grader cases (see RESULTS.md).
 
 ## 5. Limits
 
