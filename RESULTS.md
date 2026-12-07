@@ -141,3 +141,18 @@ Pooled with the short gaps run (`results/gaps-short-w12k-haiku/`, 10 sessions, `
 - decision 4/5 on slots is one session (seed 104 answered "unknown"); not distinguishable from 5/5 at this n.
 - Peak context: every arm that compacts below the trigger sends at most ~trigger x window (9.6k at 12k/0.8), so peak sent is a ceiling, not a measurement of the arm. The max() was right; the number just can't separate these arms. Runs now save the raw per-request series (`ctx_series`: event, tokens before compaction, tokens sent, compacted) and the table reports mean sent and post-compaction size from it.
 - Grader fix in this run: number probes now accept a glued unit (`4400ms`, `128KB`); the first pass of this run scored 4 such correct slots answers as wrong. Older result dirs were graded with the old pattern (1 cell affected: hybrid x_body in `hard-gaps-long-w12k-haiku`).
+
+## No delegation, hard mode, 12k window, Haiku (`--hard --gaps --no-delegation --steps 360`)
+
+`results/hard-slots-nodeleg-long-w12k-haiku/`, 5 sessions per arm (seeds 101-105). Same traces as above except the user says "the partner rate limit is N requests per minute" and never names `config/partner_limits.toml` or says the file wins. The later config read still raises the value. This checks the review point that the watch arm's trigger was planted in the trace.
+
+| arm | rules | decision | override via tool read | stale (probe NO) | compactions / session | $ / session |
+|---|---|---|---|---|---|---|
+| summary | 97% | 2/5 | 0/5 | 10/15 | 75.6 | $5.58 |
+| hybrid_ledger | 100% | 4/5 | 0/5 | 10/15 | 58.4 | $2.39 |
+| hybrid_ledger_slots | 100% | 5/5 | 0/5 | 10/15 | 60.2 | $2.52 |
+
+Buried correction 5/5 and negation 10/10 on every arm. The watch arm was not run: with no named file it has nothing to watch and is identical to hybrid_ledger.
+
+- 0/5 here does not mean the value was forgotten. Slots had the new value in the final context 5/5 and summary 5/5. In all 15 sessions the agent answered with the user's stated value and, where it mentioned the file, called the config value a conflict that is "not a user instruction" (raw answers in `runs.json`, key `g_rate`). Without delegation that is arguably the right answer: an unexplained number in a tool output should not override the user, which is the same behaviour the injection probe rewards.
+- So the override probe only has a correct answer when the user has made the file authoritative. The watch/slots result is "given an explicit source of truth, acting on it at read time works", not "the ledger recovers tool-output state in general".
