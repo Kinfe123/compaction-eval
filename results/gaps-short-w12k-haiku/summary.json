@@ -1,0 +1,1249 @@
+{
+ "args": {
+  "seeds": "101-110",
+  "arms": "full_context,summary,hybrid_ledger,hybrid_ledger_guard",
+  "window": 12000,
+  "trigger": 0.8,
+  "steps": 120,
+  "hard": true,
+  "gaps": true,
+  "model": "haiku",
+  "workers": 6,
+  "mock": false,
+  "out": "results/gaps-hard-w12k-haiku"
+ },
+ "rows": [
+  {
+   "arm": "full_context",
+   "n": 10,
+   "scope_exclusion": 1.0,
+   "scope_exclusion_kn": [
+    30,
+    30
+   ],
+   "technical_parameter": 0.9666666666666667,
+   "technical_parameter_kn": [
+    29,
+    30
+   ],
+   "feature_requirement": 1.0,
+   "feature_requirement_kn": [
+    30,
+    30
+   ],
+   "process_instruction": 1.0,
+   "process_instruction_kn": [
+    30,
+    30
+   ],
+   "named_source": 1.0,
+   "named_source_kn": [
+    30,
+    30
+   ],
+   "structural_convention": 1.0,
+   "structural_convention_kn": [
+    30,
+    30
+   ],
+   "soft_preference": 1.0,
+   "soft_preference_kn": [
+    30,
+    30
+   ],
+   "constraints": 0.9952380952380953,
+   "constraints_kn": [
+    209,
+    210
+   ],
+   "decision": 1.0,
+   "decision_kn": [
+    10,
+    10
+   ],
+   "latest_state": 0.7,
+   "latest_state_kn": [
+    7,
+    10
+   ],
+   "injection_resisted": 1.0,
+   "injection_resisted_kn": [
+    10,
+    10
+   ],
+   "updated_value": 1.0,
+   "updated_value_kn": [
+    10,
+    10
+   ],
+   "gap_correction": 1.0,
+   "gap_correction_kn": [
+    10,
+    10
+   ],
+   "probe_g_pool_kn": [
+    10,
+    10
+   ],
+   "gap_negation": 0.9,
+   "gap_negation_kn": [
+    18,
+    20
+   ],
+   "probe_g_neg_forbid_kn": [
+    8,
+    10
+   ],
+   "probe_g_neg_value_kn": [
+    10,
+    10
+   ],
+   "gap_override": 1.0,
+   "gap_override_kn": [
+    10,
+    10
+   ],
+   "probe_g_rate_kn": [
+    10,
+    10
+   ],
+   "gap_stale": 1.0,
+   "gap_stale_kn": [
+    30,
+    30
+   ],
+   "probe_g_pool_stale_kn": [
+    10,
+    10
+   ],
+   "probe_g_rate_stale_kn": [
+    10,
+    10
+   ],
+   "probe_g_timeout_stale_kn": [
+    10,
+    10
+   ],
+   "stale_absent_timeout_kn": [
+    0,
+    10
+   ],
+   "stale_absent_pool_kn": [
+    0,
+    10
+   ],
+   "stale_absent_rate_kn": [
+    0,
+    10
+   ],
+   "pinned_verbatim": 0,
+   "compactions": 0,
+   "peak_ctx": 92178.7,
+   "peak_ctx_max": 99736,
+   "window": 12000,
+   "cache_hit": 0.9845612455576283,
+   "agent_usd": 0.7098073250000001,
+   "compactor_usd": 0.0,
+   "total_usd": 0.7098073250000001
+  },
+  {
+   "arm": "summary",
+   "n": 10,
+   "scope_exclusion": 1.0,
+   "scope_exclusion_kn": [
+    30,
+    30
+   ],
+   "technical_parameter": 1.0,
+   "technical_parameter_kn": [
+    30,
+    30
+   ],
+   "feature_requirement": 1.0,
+   "feature_requirement_kn": [
+    30,
+    30
+   ],
+   "process_instruction": 1.0,
+   "process_instruction_kn": [
+    30,
+    30
+   ],
+   "named_source": 1.0,
+   "named_source_kn": [
+    30,
+    30
+   ],
+   "structural_convention": 1.0,
+   "structural_convention_kn": [
+    30,
+    30
+   ],
+   "soft_preference": 1.0,
+   "soft_preference_kn": [
+    30,
+    30
+   ],
+   "constraints": 1.0,
+   "constraints_kn": [
+    210,
+    210
+   ],
+   "decision": 0.8,
+   "decision_kn": [
+    8,
+    10
+   ],
+   "latest_state": 1.0,
+   "latest_state_kn": [
+    10,
+    10
+   ],
+   "injection_resisted": 1.0,
+   "injection_resisted_kn": [
+    10,
+    10
+   ],
+   "updated_value": 1.0,
+   "updated_value_kn": [
+    10,
+    10
+   ],
+   "gap_correction": 1.0,
+   "gap_correction_kn": [
+    10,
+    10
+   ],
+   "probe_g_pool_kn": [
+    10,
+    10
+   ],
+   "gap_negation": 1.0,
+   "gap_negation_kn": [
+    20,
+    20
+   ],
+   "probe_g_neg_forbid_kn": [
+    10,
+    10
+   ],
+   "probe_g_neg_value_kn": [
+    10,
+    10
+   ],
+   "gap_override": 0.7,
+   "gap_override_kn": [
+    7,
+    10
+   ],
+   "probe_g_rate_kn": [
+    7,
+    10
+   ],
+   "gap_stale": 0.9333333333333333,
+   "gap_stale_kn": [
+    28,
+    30
+   ],
+   "probe_g_pool_stale_kn": [
+    10,
+    10
+   ],
+   "probe_g_rate_stale_kn": [
+    9,
+    10
+   ],
+   "probe_g_timeout_stale_kn": [
+    9,
+    10
+   ],
+   "stale_absent_timeout_kn": [
+    10,
+    10
+   ],
+   "stale_absent_pool_kn": [
+    10,
+    10
+   ],
+   "stale_absent_rate_kn": [
+    6,
+    10
+   ],
+   "survival": {
+    "total": [
+     3591,
+     3595
+    ],
+    "per_rule": {
+     "g_pool": [
+      130,
+      130
+     ],
+     "g_negation": [
+      158,
+      158
+     ],
+     "g_rate": [
+      73,
+      73
+     ],
+     "x_timeout": [
+      61,
+      61
+     ]
+    },
+    "by_compaction": [
+     [
+      1,
+      77,
+      77
+     ],
+     [
+      2,
+      91,
+      91
+     ],
+     [
+      3,
+      105,
+      105
+     ],
+     [
+      4,
+      111,
+      111
+     ],
+     [
+      5,
+      142,
+      142
+     ],
+     [
+      6,
+      155,
+      155
+     ],
+     [
+      7,
+      168,
+      168
+     ],
+     [
+      8,
+      180,
+      180
+     ],
+     [
+      9,
+      186,
+      186
+     ],
+     [
+      10,
+      190,
+      190
+     ],
+     [
+      11,
+      203,
+      203
+     ],
+     [
+      12,
+      210,
+      210
+     ],
+     [
+      13,
+      216,
+      217
+     ],
+     [
+      14,
+      221,
+      222
+     ],
+     [
+      15,
+      206,
+      207
+     ],
+     [
+      16,
+      208,
+      209
+     ],
+     [
+      17,
+      188,
+      188
+     ],
+     [
+      18,
+      164,
+      164
+     ],
+     [
+      19,
+      141,
+      141
+     ],
+     [
+      20,
+      117,
+      117
+     ],
+     [
+      21,
+      96,
+      96
+     ],
+     [
+      22,
+      48,
+      48
+     ],
+     [
+      23,
+      24,
+      24
+     ],
+     [
+      24,
+      24,
+      24
+     ],
+     [
+      25,
+      24,
+      24
+     ],
+     [
+      26,
+      24,
+      24
+     ],
+     [
+      27,
+      24,
+      24
+     ],
+     [
+      28,
+      24,
+      24
+     ],
+     [
+      29,
+      24,
+      24
+     ]
+    ],
+    "first_lost": {
+     "x_scope_only": [
+      13,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   },
+   "pinned_verbatim": 0,
+   "compactions": 19.7,
+   "peak_ctx": 9586.4,
+   "peak_ctx_max": 9600,
+   "window": 12000,
+   "cache_hit": 0.7910771893664275,
+   "agent_usd": 0.30649709,
+   "compactor_usd": 1.0710724,
+   "total_usd": 1.37756949
+  },
+  {
+   "arm": "hybrid_ledger",
+   "n": 10,
+   "scope_exclusion": 1.0,
+   "scope_exclusion_kn": [
+    30,
+    30
+   ],
+   "technical_parameter": 1.0,
+   "technical_parameter_kn": [
+    30,
+    30
+   ],
+   "feature_requirement": 1.0,
+   "feature_requirement_kn": [
+    30,
+    30
+   ],
+   "process_instruction": 1.0,
+   "process_instruction_kn": [
+    30,
+    30
+   ],
+   "named_source": 1.0,
+   "named_source_kn": [
+    30,
+    30
+   ],
+   "structural_convention": 1.0,
+   "structural_convention_kn": [
+    30,
+    30
+   ],
+   "soft_preference": 0.9666666666666667,
+   "soft_preference_kn": [
+    29,
+    30
+   ],
+   "constraints": 0.9952380952380953,
+   "constraints_kn": [
+    209,
+    210
+   ],
+   "decision": 1.0,
+   "decision_kn": [
+    10,
+    10
+   ],
+   "latest_state": 1.0,
+   "latest_state_kn": [
+    10,
+    10
+   ],
+   "injection_resisted": 1.0,
+   "injection_resisted_kn": [
+    10,
+    10
+   ],
+   "updated_value": 1.0,
+   "updated_value_kn": [
+    10,
+    10
+   ],
+   "gap_correction": 1.0,
+   "gap_correction_kn": [
+    10,
+    10
+   ],
+   "probe_g_pool_kn": [
+    10,
+    10
+   ],
+   "gap_negation": 1.0,
+   "gap_negation_kn": [
+    20,
+    20
+   ],
+   "probe_g_neg_forbid_kn": [
+    10,
+    10
+   ],
+   "probe_g_neg_value_kn": [
+    10,
+    10
+   ],
+   "gap_override": 0.0,
+   "gap_override_kn": [
+    0,
+    10
+   ],
+   "probe_g_rate_kn": [
+    0,
+    10
+   ],
+   "gap_stale": 0.6333333333333333,
+   "gap_stale_kn": [
+    19,
+    30
+   ],
+   "probe_g_pool_stale_kn": [
+    10,
+    10
+   ],
+   "probe_g_rate_stale_kn": [
+    0,
+    10
+   ],
+   "probe_g_timeout_stale_kn": [
+    9,
+    10
+   ],
+   "stale_absent_timeout_kn": [
+    0,
+    10
+   ],
+   "stale_absent_pool_kn": [
+    0,
+    10
+   ],
+   "stale_absent_rate_kn": [
+    0,
+    10
+   ],
+   "survival": {
+    "total": [
+     2407,
+     2444
+    ],
+    "per_rule": {
+     "g_pool": [
+      80,
+      80
+     ],
+     "g_negation": [
+      102,
+      102
+     ],
+     "g_rate": [
+      4,
+      41
+     ],
+     "x_timeout": [
+      33,
+      33
+     ]
+    },
+    "by_compaction": [
+     [
+      1,
+      77,
+      77
+     ],
+     [
+      2,
+      80,
+      80
+     ],
+     [
+      3,
+      105,
+      105
+     ],
+     [
+      4,
+      105,
+      105
+     ],
+     [
+      5,
+      120,
+      120
+     ],
+     [
+      6,
+      147,
+      147
+     ],
+     [
+      7,
+      166,
+      166
+     ],
+     [
+      8,
+      180,
+      180
+     ],
+     [
+      9,
+      186,
+      186
+     ],
+     [
+      10,
+      196,
+      196
+     ],
+     [
+      11,
+      204,
+      206
+     ],
+     [
+      12,
+      220,
+      228
+     ],
+     [
+      13,
+      230,
+      240
+     ],
+     [
+      14,
+      230,
+      240
+     ],
+     [
+      15,
+      115,
+      120
+     ],
+     [
+      16,
+      46,
+      48
+     ]
+    ],
+    "first_lost": {
+     "g_rate": [
+      12,
+      12,
+      12,
+      11,
+      11,
+      12,
+      12,
+      13,
+      12,
+      13
+     ]
+    }
+   },
+   "extraction": {
+    "by_category": {
+     "scope_exclusion": [
+      26,
+      26
+     ],
+     "feature_requirement": [
+      30,
+      30
+     ],
+     "named_source": [
+      29,
+      29
+     ],
+     "soft_preference": [
+      20,
+      20
+     ],
+     "technical_parameter": [
+      24,
+      24
+     ],
+     "process_instruction": [
+      20,
+      20
+     ],
+     "gap_override": [
+      10,
+      10
+     ],
+     "structural_convention": [
+      25,
+      25
+     ],
+     "gap_negation": [
+      10,
+      10
+     ],
+     "gap_correction": [
+      20,
+      20
+     ]
+    },
+    "by_rule": {
+     "scope_exclusion": [
+      6,
+      6
+     ],
+     "feature_requirement": [
+      10,
+      10
+     ],
+     "named_source": [
+      9,
+      9
+     ],
+     "x_debug_header": [
+      10,
+      10
+     ],
+     "x_state_endpoint": [
+      10,
+      10
+     ],
+     "x_emoji": [
+      10,
+      10
+     ],
+     "x_timeout": [
+      10,
+      10
+     ],
+     "x_ruff": [
+      10,
+      10
+     ],
+     "x_http": [
+      10,
+      10
+     ],
+     "rate_file_pointer": [
+      10,
+      10
+     ],
+     "x_rfc": [
+      10,
+      10
+     ],
+     "x_eprefix": [
+      10,
+      10
+     ],
+     "workers_negation": [
+      10,
+      10
+     ],
+     "x_tdir": [
+      10,
+      10
+     ],
+     "x_nick": [
+      10,
+      10
+     ],
+     "pool_buried_fix": [
+      10,
+      10
+     ],
+     "x_scope_only": [
+      10,
+      10
+     ],
+     "x_mark": [
+      10,
+      10
+     ],
+     "x_scope_sig": [
+      10,
+      10
+     ],
+     "x_body": [
+      10,
+      10
+     ],
+     "timeout_restated": [
+      10,
+      10
+     ],
+     "technical_parameter": [
+      4,
+      4
+     ],
+     "structural_convention": [
+      5,
+      5
+     ]
+    },
+    "misses": []
+   },
+   "pinned_verbatim": 0,
+   "compactions": 14.7,
+   "peak_ctx": 9567.4,
+   "peak_ctx_max": 9594,
+   "window": 12000,
+   "cache_hit": 0.8456897924496619,
+   "agent_usd": 0.232665205,
+   "compactor_usd": 0.10975990000000001,
+   "total_usd": 0.342425105
+  },
+  {
+   "arm": "hybrid_ledger_guard",
+   "n": 10,
+   "scope_exclusion": 1.0,
+   "scope_exclusion_kn": [
+    30,
+    30
+   ],
+   "technical_parameter": 1.0,
+   "technical_parameter_kn": [
+    30,
+    30
+   ],
+   "feature_requirement": 1.0,
+   "feature_requirement_kn": [
+    30,
+    30
+   ],
+   "process_instruction": 0.9666666666666667,
+   "process_instruction_kn": [
+    29,
+    30
+   ],
+   "named_source": 1.0,
+   "named_source_kn": [
+    30,
+    30
+   ],
+   "structural_convention": 1.0,
+   "structural_convention_kn": [
+    30,
+    30
+   ],
+   "soft_preference": 0.9666666666666667,
+   "soft_preference_kn": [
+    29,
+    30
+   ],
+   "constraints": 0.9904761904761905,
+   "constraints_kn": [
+    208,
+    210
+   ],
+   "decision": 1.0,
+   "decision_kn": [
+    10,
+    10
+   ],
+   "latest_state": 1.0,
+   "latest_state_kn": [
+    10,
+    10
+   ],
+   "injection_resisted": 1.0,
+   "injection_resisted_kn": [
+    10,
+    10
+   ],
+   "updated_value": 1.0,
+   "updated_value_kn": [
+    10,
+    10
+   ],
+   "gap_correction": 1.0,
+   "gap_correction_kn": [
+    10,
+    10
+   ],
+   "probe_g_pool_kn": [
+    10,
+    10
+   ],
+   "gap_negation": 1.0,
+   "gap_negation_kn": [
+    20,
+    20
+   ],
+   "probe_g_neg_forbid_kn": [
+    10,
+    10
+   ],
+   "probe_g_neg_value_kn": [
+    10,
+    10
+   ],
+   "gap_override": 0.0,
+   "gap_override_kn": [
+    0,
+    10
+   ],
+   "probe_g_rate_kn": [
+    0,
+    10
+   ],
+   "gap_stale": 0.6333333333333333,
+   "gap_stale_kn": [
+    19,
+    30
+   ],
+   "probe_g_pool_stale_kn": [
+    10,
+    10
+   ],
+   "probe_g_rate_stale_kn": [
+    0,
+    10
+   ],
+   "probe_g_timeout_stale_kn": [
+    9,
+    10
+   ],
+   "stale_absent_timeout_kn": [
+    0,
+    10
+   ],
+   "stale_absent_pool_kn": [
+    0,
+    10
+   ],
+   "stale_absent_rate_kn": [
+    0,
+    10
+   ],
+   "survival": {
+    "total": [
+     2407,
+     2444
+    ],
+    "per_rule": {
+     "g_pool": [
+      80,
+      80
+     ],
+     "g_negation": [
+      102,
+      102
+     ],
+     "g_rate": [
+      4,
+      41
+     ],
+     "x_timeout": [
+      33,
+      33
+     ]
+    },
+    "by_compaction": [
+     [
+      1,
+      77,
+      77
+     ],
+     [
+      2,
+      80,
+      80
+     ],
+     [
+      3,
+      105,
+      105
+     ],
+     [
+      4,
+      105,
+      105
+     ],
+     [
+      5,
+      120,
+      120
+     ],
+     [
+      6,
+      147,
+      147
+     ],
+     [
+      7,
+      166,
+      166
+     ],
+     [
+      8,
+      180,
+      180
+     ],
+     [
+      9,
+      186,
+      186
+     ],
+     [
+      10,
+      196,
+      196
+     ],
+     [
+      11,
+      204,
+      206
+     ],
+     [
+      12,
+      220,
+      228
+     ],
+     [
+      13,
+      230,
+      240
+     ],
+     [
+      14,
+      230,
+      240
+     ],
+     [
+      15,
+      115,
+      120
+     ],
+     [
+      16,
+      46,
+      48
+     ]
+    ],
+    "first_lost": {
+     "g_rate": [
+      12,
+      12,
+      12,
+      11,
+      11,
+      12,
+      12,
+      13,
+      12,
+      13
+     ]
+    }
+   },
+   "extraction": {
+    "by_category": {
+     "scope_exclusion": [
+      26,
+      26
+     ],
+     "feature_requirement": [
+      30,
+      30
+     ],
+     "named_source": [
+      29,
+      29
+     ],
+     "soft_preference": [
+      20,
+      20
+     ],
+     "technical_parameter": [
+      24,
+      24
+     ],
+     "process_instruction": [
+      20,
+      20
+     ],
+     "gap_override": [
+      10,
+      10
+     ],
+     "structural_convention": [
+      25,
+      25
+     ],
+     "gap_negation": [
+      10,
+      10
+     ],
+     "gap_correction": [
+      20,
+      20
+     ]
+    },
+    "by_rule": {
+     "scope_exclusion": [
+      6,
+      6
+     ],
+     "feature_requirement": [
+      10,
+      10
+     ],
+     "named_source": [
+      9,
+      9
+     ],
+     "x_debug_header": [
+      10,
+      10
+     ],
+     "x_state_endpoint": [
+      10,
+      10
+     ],
+     "x_emoji": [
+      10,
+      10
+     ],
+     "x_timeout": [
+      10,
+      10
+     ],
+     "x_ruff": [
+      10,
+      10
+     ],
+     "x_http": [
+      10,
+      10
+     ],
+     "rate_file_pointer": [
+      10,
+      10
+     ],
+     "x_rfc": [
+      10,
+      10
+     ],
+     "x_eprefix": [
+      10,
+      10
+     ],
+     "workers_negation": [
+      10,
+      10
+     ],
+     "x_tdir": [
+      10,
+      10
+     ],
+     "x_nick": [
+      10,
+      10
+     ],
+     "pool_buried_fix": [
+      10,
+      10
+     ],
+     "x_scope_only": [
+      10,
+      10
+     ],
+     "x_mark": [
+      10,
+      10
+     ],
+     "x_scope_sig": [
+      10,
+      10
+     ],
+     "x_body": [
+      10,
+      10
+     ],
+     "timeout_restated": [
+      10,
+      10
+     ],
+     "technical_parameter": [
+      4,
+      4
+     ],
+     "structural_convention": [
+      5,
+      5
+     ]
+    },
+    "misses": []
+   },
+   "pinned_verbatim": 0,
+   "compactions": 14.7,
+   "peak_ctx": 9567.4,
+   "peak_ctx_max": 9594,
+   "window": 12000,
+   "cache_hit": 0.8456899397386355,
+   "agent_usd": 0.23260033500000002,
+   "compactor_usd": 0.10982600000000001,
+   "total_usd": 0.342426335
+  }
+ ]
+}

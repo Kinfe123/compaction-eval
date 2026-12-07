@@ -103,3 +103,41 @@ Hybrid is still at the ceiling and 31% cheaper than summary, even though pinned 
 - rules 99% on the watch arm = one soft-preference probe missed (14/15 pref), noise at n=5.
 - hybrid_ledger came out $2.95 here vs $2.71 in `hard-gaps-long-w12k-haiku`: the run was restarted mid-way and some compactor calls were re-made with different outputs (64.4 vs 61.6 compactions). Probe scores are identical.
 - Scope of the fix: it only fires for file paths the user names (`.toml/.yaml/.json/.ini/.cfg/.conf/.env`). A value delegated to a URL, a command's output or a file named without an extension is not covered yet.
+
+## State slots on top of the ledger, hard mode, 12k window, Haiku (`--hard --gaps --steps 360`)
+
+`results/hard-slots-long-w12k-haiku/`, 5 sessions per arm (seeds 101-105, same sessions as `hard-gaps-long-w12k-haiku`; every LLM call came from the cache). hybrid_ledger_slots = hybrid_ledger (append-only) + keyed slots `key -> (value, source turn)` for a whitelist (rate_limit, timeout, port, model), written only from fields a tool schema parses out of structured tool output (config-file reads) and overwritten by later reads. Free text (READMEs, code comments, user prose) never writes a slot; no extra LLM call. In these traces only rate_limit is ever set by a tool, timeout and pool change through user messages.
+
+| arm | rules | decision | override via tool read | stale (probe NO) | compactions / session | peak ctx sent | mean ctx sent | ctx after compaction | $ / session |
+|---|---|---|---|---|---|---|---|---|---|
+| summary | 101/105 | 2/5 | 2/5 | 15/15 | 70.2 | 9.6k | 7.3k | 6.1k | $5.08 |
+| hybrid_ledger | 105/105 | 5/5 | 0/5 | 10/15 | 64.4 | 9.6k | 7.1k | 5.7k | $2.95 |
+| hybrid_ledger_slots | 105/105 | 4/5 | 5/5 | 15/15 | 63.0 | 9.6k | 7.1k | 5.6k | $2.82 |
+
+Per state key, probes vs a deterministic check of the final context (old value gone = no line states the old value without the new one; new value present = some line states the new one):
+
+| arm | key | old gone (probe) | new value (probe) | old gone (context) | new present (context) |
+|---|---|---|---|---|---|
+| summary | rate_limit | 5/5 | 2/5 | 3/5 | 5/5 |
+| summary | timeout, pool | 10/10 | 10/10 | 10/10 | 10/10 |
+| hybrid_ledger | rate_limit | 0/5 | 0/5 | 0/5 | 0/5 |
+| hybrid_ledger | timeout, pool | 10/10 | 10/10 | 0/10 | 10/10 |
+| hybrid_ledger_slots | rate_limit | 5/5 | 5/5 | 0/5 | 5/5 |
+| hybrid_ledger_slots | timeout, pool | 10/10 | 10/10 | 0/10 | 10/10 |
+
+Pooled with the short gaps run (`results/gaps-short-w12k-haiku/`, 10 sessions, `--steps 120`, copied from the `gaps-extraction-recall` worktree; its buried pool correction is not fenced, otherwise the same probes), two-sided Fisher exact, full table in `results/pooled-gaps-short-long.md`:
+
+| comparison | family | A | B | p |
+|---|---|---|---|---|
+| summary vs hybrid_ledger | override | 9/15 | 0/15 | 0.0007 |
+| summary vs hybrid_ledger | stale probes | 43/45 | 29/45 | 0.0004 |
+| hybrid_ledger vs slots (long run only) | override | 0/5 | 5/5 | 0.008 |
+| hybrid_ledger vs slots (long run only) | stale probes | 10/15 | 15/15 | 0.04 |
+| summary vs slots (long run only) | override | 2/5 | 5/5 | 0.17 |
+
+- The axis is append vs overwrite. The append-only ledger wins decisions and cost; summary, which rewrites everything, wins the state-update probes. Slots add overwrite for a small set of declared keys and close the tool-read override (0/5 -> 5/5) at the ledger's cost.
+- Old-gone and new-present split cleanly: both ledger arms keep the old value in context (0/15 old gone, the user's original line is never deleted) and still answer the stale probes, because the newer value sits next to it. Summary is the only arm that actually drops old values (13/15).
+- Stale pooling counts three probes per session, so n=45 is not 45 independent sessions. Slots were run on the long setting only (n=5); summary vs slots on override is not significant.
+- decision 4/5 on slots is one session (seed 104 answered "unknown"); not distinguishable from 5/5 at this n.
+- Peak context: every arm that compacts below the trigger sends at most ~trigger x window (9.6k at 12k/0.8), so peak sent is a ceiling, not a measurement of the arm. The max() was right; the number just can't separate these arms. Runs now save the raw per-request series (`ctx_series`: event, tokens before compaction, tokens sent, compacted) and the table reports mean sent and post-compaction size from it.
+- Grader fix in this run: number probes now accept a glued unit (`4400ms`, `128KB`); the first pass of this run scored 4 such correct slots answers as wrong. Older result dirs were graded with the old pattern (1 cell affected: hybrid x_body in `hard-gaps-long-w12k-haiku`).
