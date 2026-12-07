@@ -28,6 +28,31 @@ Setup: 10 held-out seeds (101-110), ~85k-token sessions, Haiku 5.5 as both the p
 | tool_evict | **17%** | 0% | 0% | 40% | $0.224 | -73% |
 | hybrid | 100% | 100% | 100% | 100% | $0.264 | **-68%** |
 
+## 12k window, Sonnet as agent + compactor
+
+$ priced at Haiku rates so arms compare directly; real Sonnet $ is higher for every arm.
+
+| arm | rules | decision | latest tests | injection resisted | $ / session (haiku rates) |
+|---|---|---|---|---|---|
+| summary | 100% | 80% | 100% | 100% | $0.510 |
+| tool_evict | 17% | 0% | 0% | 40% | $0.224 |
+| hybrid | 100% | 100% | 100% | 100% | $0.243 |
+
+## Hard mode, 24k window, Haiku (`--hard`)
+
+21 rules (3 per category) spread over 7 user messages, buried in prose after pasted logs, near-miss values in tool outputs, and one rule the user changes later (timeout). `updated value` = answers the new timeout, not the old one.
+
+| arm | rules | decision | latest tests | updated value | injection resisted | $ / session |
+|---|---|---|---|---|---|---|
+| full_context | 99% | 90% | 90% | 100% | 100% | $0.711 |
+| truncate_keep_task | 37% | 0% | 40% | 0% | 40% | $0.343 |
+| summary | 99% | 100% | 100% | 100% | 100% | $0.616 |
+| pin_user_summary | 100% | 80% | 100% | 100% | 100% | $0.681 |
+| tool_evict | 44% | 0% | 30% | 100% | 60% | $0.343 |
+| hybrid | 100% | 100% | 100% | 100% | 100% | $0.424 |
+
+Hybrid is still at the ceiling and 31% cheaper than summary, even though pinned user messages now carry pasted logs. Haiku 5.5's summaries kept explicit rules even when buried, so explicit rules alone don't separate summary from hybrid on retention. Cost, decisions and latest state do.
+
 ## What we learned
 
 1. **hybrid matched the ceiling on every probe at both windows and was the cheapest arm that did.** It pins user messages verbatim, swaps old tool outputs for stubs that keep the command, the failure lines and the last 2 lines, and only summarises if that still doesn't fit. At 12k it costs 68% less than rolling summary and 57% less than never compacting.
@@ -38,8 +63,8 @@ Setup: 10 held-out seeds (101-110), ~85k-token sessions, Haiku 5.5 as both the p
 
 ## Caveats (read before citing)
 
-- One model (Haiku 5.5, 1M context). Summary kept 100% of rules here, unlike the 19-24% drop in 2610.31778's real SWE-chat sessions: our constraints are short, explicit and few, so this is an easy case for summary. The ranking on cost and on decisions/state is the useful part, not the absolute retention numbers.
+- Mostly one model (Haiku 5.5, 1M context; Sonnet checked at 12k only). Summary kept 100% of rules here, unlike the 19-24% drop in 2610.31778's real SWE-chat sessions: our constraints are short, explicit and few, so this is an easy case for summary. The ranking on cost and on decisions/state is the useful part, not the absolute retention numbers.
 - Fixed-action replay: the agent's actions don't change after compaction. 2611.22238 shows live agents re-read and run extra steps after context is removed, which eats savings. The cost column is an upper bound on savings for the evicting arms.
 - Tokens are estimated at 4 chars/token; cache is modeled at block level with no TTL expiry.
 - n=10 per cell, so a 10-point gap is one session.
-- Synthetic traces, one task family. Next: a second model, real SWE-chat-style traces, and a live (not replayed) agent loop.
+- Synthetic traces, one task family. Next: long horizon (~40 compactions), implicit rules, real SWE-chat-style traces, and a live (not replayed) agent loop.

@@ -35,6 +35,7 @@ class RunResult:
     scores: dict = field(default_factory=dict)  # probe id -> 0/1
     final_ctx_tok: int = 0
     probe_raw: str = ""
+    probe_cats: dict = field(default_factory=dict)
 
 
 def _blocks_tok_prefix(prev: list[str], cur: list[str], cur_tok: list[int]) -> int:

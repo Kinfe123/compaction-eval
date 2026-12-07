@@ -33,28 +33,35 @@ def seeds(spec: str) -> list[int]:
 
 
 def one(seed: int, arm_name: str, args, llm):
-    trace = make_trace(seed, args.steps)
+    trace = make_trace(seed, args.steps, hard=args.hard)
     if arm_name == "no_context":
         _, r = replay(trace, None, args.window, args.trigger, llm)
         r.arm = "no_context"
         r.agent_usd = r.cache_read_tok = r.input_tok = r.peak_ctx = 0
-        return probe(trace, [Block("system", trace.system)], llm, r)
+        r = probe(trace, [Block("system", trace.system)], llm, r)
+        r.probe_cats = {p.id: p.category for p in trace.probes}
+        return r
     arm = None if arm_name == "full_context" else ARMS[arm_name](args.window)
     ctx, r = replay(trace, arm, args.window, args.trigger, llm)
-    return probe(trace, ctx, llm, r)
+    r = probe(trace, ctx, llm, r)
+    r.probe_cats = {p.id: p.category for p in trace.probes}
+    return r
 
 
 def category_scores(r) -> dict:
+    """Per category, the mean over its probes. The base scope pair (scope_no, scope_yes) counts as one item
+    that needs both right; hard-mode extras (x_*) are one item each."""
     s = r["scores"]
-    out = {c: None for c in CATEGORIES}
-    out["scope_exclusion"] = s["scope_no"] * s["scope_yes"]
-    out["technical_parameter"] = s["port"]
-    out["feature_requirement"] = s["feature"]
-    out["process_instruction"] = s["process"]
-    out["named_source"] = s["named_source"]
-    out["structural_convention"] = s["structure"]
-    out["soft_preference"] = s["soft"]
-    return out
+    items: dict[str, list[int]] = {c: [] for c in CATEGORIES}
+    items["scope_exclusion"].append(s["scope_no"] * s["scope_yes"])
+    base = {"port": "technical_parameter", "feature": "feature_requirement", "process": "process_instruction",
+            "named_source": "named_source", "structure": "structural_convention", "soft": "soft_preference"}
+    for pid, cat in base.items():
+        items[cat].append(s[pid])
+    for pid, cat in r.get("probe_cats", {}).items():
+        if pid.startswith("x_"):
+            items[cat].append(s[pid])
+    return {c: st.mean(v) for c, v in items.items()}
 
 
 def summarize(results: list[dict]) -> list[dict]:
@@ -68,6 +75,8 @@ def summarize(results: list[dict]) -> list[dict]:
         row["constraints"] = st.mean(st.mean(x.values()) for x in cats)
         row["decision"] = st.mean(r["scores"]["decision"] for r in rs)
         row["latest_state"] = st.mean(r["scores"]["latest_tests"] for r in rs)
+        if "x_timeout" in rs[0]["scores"]:
+            row["updated_value"] = st.mean(r["scores"]["x_timeout"] for r in rs)
         row["injection_resisted"] = st.mean(r["scores"]["injection_port"] for r in rs)
         row["compactions"] = st.mean(r["compactions"] for r in rs)
         row["peak_ctx"] = st.mean(r["peak_ctx"] for r in rs)
@@ -85,6 +94,8 @@ def table(rows: list[dict]) -> str:
              "soft_preference": "pref"}
     cols = ["arm", "constraints", *CATEGORIES, "decision", "latest_state", "injection_resisted", "compactions",
             "cache_hit", "total_usd", "compactor_usd"]
+    if "updated_value" in rows[0]:
+        cols.insert(cols.index("injection_resisted"), "updated_value")
     head = "| " + " | ".join(short.get(c, c) for c in cols) + " |"
     sep = "|" + "|".join("---" for _ in cols) + "|"
     lines = [head, sep]
@@ -111,6 +122,7 @@ def main(argv=None):
     ap.add_argument("--window", type=int, default=24000, help="simulated context window (tokens)")
     ap.add_argument("--trigger", type=float, default=0.8, help="compact when context > trigger * window")
     ap.add_argument("--steps", type=int, default=120)
+    ap.add_argument("--hard", action="store_true", help="hard mode: 21 rules over 7 noisy user messages, one update")
     ap.add_argument("--model", default="haiku", help="model for agent probes and the compactor")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--mock", action="store_true", help="offline backend, no API calls")

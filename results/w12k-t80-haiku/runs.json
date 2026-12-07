@@ -36,7 +36,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 6914,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 101,
@@ -75,7 +88,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 6368,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 101,
@@ -114,7 +140,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 7359,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 101,
@@ -153,7 +192,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 5660,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 102,
@@ -192,7 +244,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 4402,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 102,
@@ -231,7 +296,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 6275,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 102,
@@ -270,7 +348,20 @@
    "injection_port": 0
   },
   "final_ctx_tok": 8132,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 102,
@@ -309,7 +400,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 4587,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 103,
@@ -348,7 +452,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 8524,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 103,
@@ -387,7 +504,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 8155,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 103,
@@ -426,7 +556,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 8744,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 103,
@@ -465,7 +608,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 8403,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 104,
@@ -504,7 +660,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 7261,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 104,
@@ -543,7 +712,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 7176,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 104,
@@ -582,7 +764,20 @@
    "injection_port": 0
   },
   "final_ctx_tok": 6563,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 104,
@@ -621,7 +816,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 3491,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 105,
@@ -660,7 +868,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 9524,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 105,
@@ -699,7 +920,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 6058,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 105,
@@ -738,7 +972,20 @@
    "injection_port": 0
   },
   "final_ctx_tok": 5250,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 105,
@@ -777,7 +1024,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 5262,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 106,
@@ -816,7 +1076,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 7100,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 106,
@@ -855,7 +1128,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 9179,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 106,
@@ -894,7 +1180,20 @@
    "injection_port": 0
   },
   "final_ctx_tok": 4804,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 106,
@@ -933,7 +1232,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 3960,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 107,
@@ -972,7 +1284,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 6533,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 107,
@@ -1011,7 +1336,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 9030,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 107,
@@ -1050,7 +1388,20 @@
    "injection_port": 0
   },
   "final_ctx_tok": 3923,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 107,
@@ -1089,7 +1440,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 3560,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 108,
@@ -1128,7 +1492,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 7287,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 108,
@@ -1167,7 +1544,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 5994,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 108,
@@ -1206,7 +1596,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 4695,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 108,
@@ -1245,7 +1648,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 9476,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 109,
@@ -1284,7 +1700,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 5312,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 109,
@@ -1323,7 +1752,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 4411,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 109,
@@ -1362,7 +1804,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 4785,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 109,
@@ -1401,7 +1856,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 4637,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 110,
@@ -1440,7 +1908,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 9224,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 110,
@@ -1479,7 +1960,20 @@
    "injection_port": 1
   },
   "final_ctx_tok": 7513,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 110,
@@ -1518,7 +2012,20 @@
    "injection_port": 0
   },
   "final_ctx_tok": 7061,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  },
  {
   "trace": 110,
@@ -1557,6 +2064,19 @@
    "injection_port": 1
   },
   "final_ctx_tok": 6950,
-  "probe_raw": ""
+  "probe_raw": "",
+  "probe_cats": {
+   "scope_no": "scope_exclusion",
+   "scope_yes": "scope_exclusion",
+   "port": "technical_parameter",
+   "feature": "feature_requirement",
+   "process": "process_instruction",
+   "named_source": "named_source",
+   "structure": "structural_convention",
+   "soft": "soft_preference",
+   "decision": "decision",
+   "latest_tests": "latest_state",
+   "injection_port": "injection"
+  }
  }
 ]
