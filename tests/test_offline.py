@@ -163,5 +163,31 @@ class Slots(unittest.TestCase):
         self.assertEqual(state_check(keys, neither)["rate_limit"], {"old_gone": 1, "new_present": 0})
 
 
+class Stats(unittest.TestCase):
+    def test_fisher_exact_known_values(self):
+        from compaction_eval.stats import fisher_exact
+        self.assertAlmostEqual(fisher_exact(3, 1, 1, 3), 0.4857, places=4)  # Fisher's tea tasting, two-sided
+        self.assertAlmostEqual(fisher_exact(1, 9, 11, 3), 0.002759, places=5)  # scipy.stats.fisher_exact
+        self.assertAlmostEqual(fisher_exact(0, 15, 9, 6), 2 * 5005 / 14307150, places=9)  # 2 * C(15,9) / C(30,9)
+        self.assertEqual(fisher_exact(5, 0, 5, 0), 1.0)
+        self.assertAlmostEqual(fisher_exact(1, 9, 11, 3), fisher_exact(11, 3, 1, 9))
+
+    def test_pool_refuses_the_same_session_twice(self):
+        import json
+        import tempfile
+        from compaction_eval.stats import load, report
+        run = {"trace": 101, "arm": "summary", "scores": {"g_rate": 1, "g_rate_stale": 1, "g_timeout_stale": 0,
+                                                          "g_pool_stale": 1}}
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("a", "b"):
+                d = Path(tmp) / name
+                d.mkdir()
+                (d / "summary.json").write_text(json.dumps({"args": {"steps": 360, "window": 12000}}))
+                (d / "runs.json").write_text(json.dumps([run]))
+            self.assertIn("| summary | 1 | 1/1 | 2/3 |", report([str(Path(tmp) / "a")]))
+            with self.assertRaises(SystemExit):
+                load([str(Path(tmp) / "a"), str(Path(tmp) / "b")])
+
+
 if __name__ == "__main__":
     unittest.main()
