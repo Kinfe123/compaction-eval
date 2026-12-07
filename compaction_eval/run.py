@@ -40,6 +40,8 @@ class RunResult:
     survival: list = field(default_factory=list)
     # one entry per agent request: [event index, ctx tokens before compaction, ctx tokens sent, compacted 0/1]
     ctx_series: list = field(default_factory=list)
+    # per state key, deterministic check of the final context: {"old_gone": 0/1, "new_present": 0/1}
+    state: dict = field(default_factory=dict)
     peak_pre_ctx: int = 0  # largest context the arm had to deal with (before compacting it)
 
 
@@ -92,6 +94,8 @@ def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> t
             r.peak_pre_ctx = max(r.peak_pre_ctx, pre)
             prev = cur
         ctx.append(Block(ev.role, ev.text))
+        if arm and hasattr(arm, "observe"):
+            arm.observe(i, ctx[-1])
         if ev.role in ("user", "tool"):
             planted |= {k for k, pat in needles.items() if k not in planted and re.search(pat, ev.text, re.I | re.M)}
     if arm and size(ctx) > window * trigger:
@@ -102,7 +106,19 @@ def replay(trace: Trace, arm: Arm | None, window: int, trigger: float, llm) -> t
             r.compactor_calls += 1
             r.compactor_usd += ntok_in(s) * PRICE["inp"] + s.out_tok * PRICE["out"]
     r.final_ctx_tok = size(ctx)
+    r.state = state_check(trace.facts.get("state_keys", {}), ctx)
     return ctx, r
+
+
+def state_check(keys: dict, ctx: list[Block]) -> dict:
+    """Old value gone = no line in the context states the old value without the new one. New value present = some
+    line states the new value. Two separate checks: an append-only ledger can have both, an overwrite neither."""
+    lines = "\n".join(b.render() for b in ctx).splitlines()
+    out = {}
+    for k, pat in keys.items():
+        stale = [l for l in lines if re.search(pat["old"], l, re.I) and not re.search(pat["new"], l, re.I)]
+        out[k] = {"old_gone": int(not stale), "new_present": int(any(re.search(pat["new"], l, re.I) for l in lines))}
+    return out
 
 
 def ntok_in(reply) -> int:

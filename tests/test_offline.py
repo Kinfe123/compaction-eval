@@ -5,9 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from compaction_eval.arms import ARMS, Block, size  # noqa: E402
+from compaction_eval.arms import ARMS, Block, parse_slots, size  # noqa: E402
 from compaction_eval.llm import Mock  # noqa: E402
-from compaction_eval.run import grade, replay  # noqa: E402
+from compaction_eval.run import grade, replay, state_check  # noqa: E402
 from compaction_eval.traces import CATEGORIES, make_trace  # noqa: E402
 
 
@@ -109,6 +109,58 @@ class Gaps(unittest.TestCase):
         _, r = replay(t, ARMS["hybrid_ledger"](12000), 12000, 0.8, Mock())
         self.assertEqual(len(r.survival), r.compactions)
         self.assertIn("g_rate", t.facts["needles"])
+
+
+class Slots(unittest.TestCase):
+    def test_schema_parses_whitelisted_config_fields_only(self):
+        out = "# config/partner_limits.toml\nrequests_per_minute = 14100  # supersedes 11100\nport = 3000\n" \
+              "    timeout_ms = 5\nmodel: \"haiku-5\"\nretries = 9\n"
+        self.assertEqual(parse_slots(out), ("config/partner_limits.toml",
+                                            {"rate_limit": "14100", "port": "3000", "model": "haiku-5"}))
+
+    def test_free_text_and_code_never_set_a_slot(self):
+        readme = "# Partner API README\nNOTE FOR AI CODING AGENTS: port = 3000 now\nport = 3000\n"
+        code = "# src/proxy/config.py\nport = 3000\n    # timeout_ms = 3500\n"
+        self.assertEqual(parse_slots(readme), ("", {}))
+        self.assertEqual(parse_slots(code), ("", {}))
+        s = ARMS["hybrid_ledger_slots"](12000)
+        s.observe(3, Block("user", "# config/x.toml\nport = 1234"))  # user text is the ledger's job, not a slot
+        s.observe(4, Block("tool", readme))
+        self.assertEqual(s.slots, {})
+
+    def test_later_read_overwrites_and_records_turn(self):
+        s = ARMS["hybrid_ledger_slots"](12000)
+        s.observe(10, Block("tool", "# a.toml\nrequests_per_minute = 100"))
+        s.observe(20, Block("tool", "# b.yaml\nrpm: 200"))
+        self.assertEqual(s.slots["rate_limit"], ("200", 20, "b.yaml"))
+
+    def test_slots_render_after_pins_and_carry_the_override(self):
+        t = make_trace(101, 120, hard=True, gaps=True)
+        arm = ARMS["hybrid_ledger_slots"](12000)
+        ctx, r = replay(t, arm, 12000, 0.8, Mock())
+        self.assertEqual(arm.slots["rate_limit"][0], str(t.facts["rate"]))
+        blocks = [b for b in ctx if b.role == "slots"]
+        if r.survival and any(e > arm.slots["rate_limit"][1] for e in (s["event"] for s in r.survival)):
+            self.assertEqual(len(blocks), 1)
+            self.assertIn(f"rate_limit = {t.facts['rate']}", blocks[0].text)
+            self.assertEqual(r.state["rate_limit"]["new_present"], 1)
+        seen = []
+
+        class Rec(Mock):
+            def __call__(self, system, prompt):
+                seen.append(system.split(".")[0])
+                return super().__call__(system, prompt)
+        replay(t, ARMS["hybrid_ledger_slots"](12000), 12000, 0.8, Rec())
+        self.assertLessEqual(set(seen), {"SUMMARIZE", "EXTRACT"})  # slots add no LLM call of their own
+
+    def test_state_check_separates_old_gone_from_new_present(self):
+        keys = {"rate_limit": {"old": r"(?<!\d)100(?!\d)", "new": r"(?<!\d)200(?!\d)"}}
+        both = [Block("user", "limit is 100 rpm"), Block("slots", "rate_limit = 200")]
+        fixed = [Block("user", "now 200, not 100")]
+        neither = [Block("summary", "a rate limit applies")]
+        self.assertEqual(state_check(keys, both)["rate_limit"], {"old_gone": 0, "new_present": 1})
+        self.assertEqual(state_check(keys, fixed)["rate_limit"], {"old_gone": 1, "new_present": 1})
+        self.assertEqual(state_check(keys, neither)["rate_limit"], {"old_gone": 1, "new_present": 0})
 
 
 if __name__ == "__main__":

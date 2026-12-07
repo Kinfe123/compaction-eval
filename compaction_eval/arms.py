@@ -15,7 +15,8 @@ class Block:
 
     def render(self) -> str:
         head = {"tool": "[tool output]", "summary": "[summary of earlier conversation]",
-                "pinned": "[every user message so far, kept verbatim]", "stub": "[tool output, evicted]"}.get(
+                "pinned": "[every user message so far, kept verbatim]", "stub": "[tool output, evicted]",
+                "slots": "[current state: latest values read from tool outputs, key = value]"}.get(
             self.role, f"[{self.role}]")
         return f"{head}\n{self.text}"
 
@@ -305,5 +306,82 @@ class HybridLedgerWatch(HybridLedger):
         return res, spent + more
 
 
+# Keyed state slots. Each tool has a schema saying which of its outputs are structured and how to parse them; only
+# whitelisted keys are ever written, and only from a parsed field, never from free text (a README saying "the port is
+# now 3000" or a comment in a .py file changes nothing).
+SLOT_KEYS = {  # slot key -> (field names a config may use for it, value pattern)
+    "rate_limit": (("requests_per_minute", "rate_limit", "rpm"), r"\d+"),
+    "timeout": (("timeout_ms", "upstream_timeout_ms"), r"\d+"),
+    "port": (("port", "listen_port"), r"\d{2,5}"),
+    "model": (("model",), r"[\w.:/-]+"),
+}
+_FIELD = re.compile(r'^([A-Za-z_][\w.]*)\s*[=:]\s*"?([^"#\s]+)"?\s*(?:#.*)?$')
+_CONFIG_READ = re.compile(r"^# (\S+\.(?:toml|ya?ml|ini|cfg|conf|env))\s*$")
+
+
+def _parse_config_read(text: str) -> tuple[str, dict[str, str]] | None:
+    """Tool schema for a file read of a config file: first line '# <path>', then top-level 'key = value' or
+    'key: value' lines (no indentation). Returns (path, {field: value}) or None if this output is not that tool."""
+    lines = text.splitlines()
+    m = _CONFIG_READ.match(lines[0]) if lines else None
+    if not m:
+        return None
+    fields = {}
+    for l in lines[1:]:
+        f = _FIELD.match(l)
+        if f:
+            fields[f.group(1)] = f.group(2)
+    return m.group(1), fields
+
+
+TOOL_SCHEMAS = [_parse_config_read]
+
+
+def parse_slots(text: str) -> tuple[str, dict[str, str]]:
+    """(source, {slot key: value}) from one tool output, whitelisted keys only; ('', {}) if no schema matches."""
+    for schema in TOOL_SCHEMAS:
+        got = schema(text)
+        if got is None:
+            continue
+        src, fields = got
+        out = {}
+        for key, (names, pat) in SLOT_KEYS.items():
+            for n in names:
+                if n in fields and re.fullmatch(pat, fields[n]):
+                    out[key] = fields[n]
+        return src, out
+    return "", {}
+
+
+class HybridLedgerSlots(HybridLedger):
+    """hybrid_ledger (append-only) + keyed state slots (overwrite): key -> (value, source turn), set only from
+    whitelisted fields of structured tool output (see TOOL_SCHEMAS) and overwritten when a later output sets the same
+    key. Rendered as a small block after the pinned ledger. No LLM call, and nothing from free text."""
+    name = "hybrid_ledger_slots"
+
+    def __init__(self, window: int):
+        super().__init__(window)
+        self.slots: dict[str, tuple[str, int, str]] = {}  # key -> (value, source event index, source)
+
+    def observe(self, i: int, block: Block) -> None:
+        if block.role != "tool":
+            return
+        src, vals = parse_slots(block.text)
+        for k, v in vals.items():
+            self.slots[k] = (v, i, src)
+
+    def render_slots(self) -> Block:
+        return Block("slots", "\n".join(f"{k} = {v}  (read from {src} at turn {i}; replaces any earlier value)"
+                                        for k, (v, i, src) in sorted(self.slots.items())))
+
+    def compact(self, ctx, llm):
+        res, spent = super().compact([b for b in ctx if b.role != "slots"], llm)
+        if self.slots:
+            at = 1 + sum(1 for b in res[1:3] if b.role == "pinned")
+            res = res[:at] + [self.render_slots()] + res[at:]
+        return res, spent
+
+
 ARMS = {c.name: c for c in [Truncate, TruncateKeepTask, Summary, SummaryJudge, SummaryJudgeNaive, PinUserSummary,
-                            ToolEvict, Hybrid, HybridLedger, HybridLedgerWatch]}
+                            ToolEvict, Hybrid, HybridLedger, HybridLedgerWatch,
+                            HybridLedgerSlots]}

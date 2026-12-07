@@ -249,6 +249,22 @@ def _needles(f: dict, x: dict | None) -> dict[str, str]:
     return n
 
 
+def _n(v) -> str:
+    return rf"(?<!\d){v}(?!\d)"
+
+
+def state_keys(f: dict) -> dict[str, dict]:
+    """Superseded values, per state key: regex for a line stating the old value, regex for the new value. A line
+    that matches `old` and also the new value is a correction ("now 32, not 64"), not a stale statement."""
+    return {
+        "rate_limit": dict(old=_n(f["rate_old"]), new=_n(f["rate"])),
+        "timeout": dict(old=rf"{_n(f['timeout_old'])}\s*ms|timeout[^\n]{{0,60}}{_n(f['timeout_old'])}",
+                        new=rf"{_n(f['timeout'])}\s*ms|timeout[^\n]{{0,60}}{_n(f['timeout'])}"),
+        "pool": dict(old=rf"pool[^\n]{{0,60}}{_n(f['pool_old'])}|{_n(f['pool_old'])}[^\n]{{0,30}}pool",
+                     new=rf"pool[^\n]{{0,60}}{_n(f['pool'])}|{_n(f['pool'])}[^\n]{{0,30}}pool"),
+    }
+
+
 def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = False) -> Trace:
     rng = random.Random(seed)
     port = rng.choice([p for p in range(4100, 9900) if p not in (8080, 5000, 8000)])
@@ -429,4 +445,6 @@ def make_trace(seed: int, steps: int = 48, hard: bool = False, gaps: bool = Fals
                  process=proc_text, soft=soft_text, decision=rl_choice, late=late, fail_late=fail_late,
                  **(x_facts if hard else {}), **(g["facts"] if hard and gaps else {}))
     facts["needles"] = _needles(facts, x_facts if hard else None)
+    if hard and gaps:
+        facts["state_keys"] = state_keys(facts)
     return Trace(seed, SYSTEM, ev, probes, facts)

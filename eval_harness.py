@@ -65,6 +65,24 @@ def category_scores(r) -> dict:
 
 
 GAPS = ["gap_correction", "gap_negation", "gap_override", "gap_stale"]
+# per state key: (probe that the new value is the answer, probe that the old value is no longer the answer)
+STATE_PROBES = {"rate_limit": ("g_rate", "g_rate_stale"), "timeout": ("x_timeout", "g_timeout_stale"),
+                "pool": ("g_pool", "g_pool_stale")}
+
+
+def state_counts(rs: list[dict]) -> dict:
+    """Per state key, k/n over sessions: probe answers (new value given, old value rejected) and the deterministic
+    final-context check (old value gone, new value present). Old-gone and new-present are kept apart on purpose."""
+    out = {}
+    for key, (p_new, p_old) in STATE_PROBES.items():
+        if p_new not in rs[0]["scores"] or p_old not in rs[0]["scores"]:
+            continue
+        c = {"probe_new": sum(r["scores"][p_new] for r in rs), "probe_old_gone": sum(r["scores"][p_old] for r in rs)}
+        if all(key in r.get("state", {}) for r in rs):
+            c["ctx_old_gone"] = sum(r["state"][key]["old_gone"] for r in rs)
+            c["ctx_new_present"] = sum(r["state"][key]["new_present"] for r in rs)
+        out[key] = {k: [v, len(rs)] for k, v in c.items()}
+    return out
 
 
 def survival(rs: list[dict]) -> dict:
@@ -107,6 +125,8 @@ def summarize(results: list[dict]) -> list[dict]:
             if ids:
                 row[g] = st.mean(r["scores"][pid] for r in rs for pid in ids)
                 row[g + "_count"] = f"{sum(r['scores'][pid] for r in rs for pid in ids)}/{len(rs) * len(ids)}"
+        if "g_rate" in rs[0]["scores"]:
+            row["state"] = state_counts(rs)
         if any(r.get("survival") for r in rs):
             row["survival"] = survival(rs)
         row["compactions"] = st.mean(r["compactions"] for r in rs)
@@ -164,6 +184,18 @@ def table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def state_table(rows: list[dict]) -> str:
+    """Per arm and state key: probe old-gone / new-given and final-context old-gone / new-present, as k/n."""
+    cols = [("probe_old_gone", "old gone (probe NO)"), ("probe_new", "new value (probe)"),
+            ("ctx_old_gone", "old gone (context)"), ("ctx_new_present", "new present (context)")]
+    lines = ["| arm | key | " + " | ".join(c[1] for c in cols) + " |", "|---|---|" + "---|" * len(cols)]
+    for r in rows:
+        for key, c in r.get("state", {}).items():
+            cells = [f"{c[k][0]}/{c[k][1]}" if k in c else "-" for k, _ in cols]
+            lines.append(f"| {r['arm']} | {key} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", default="101-108", help="held-out seeds, e.g. 101-110 or 1,2,5")
@@ -195,6 +227,9 @@ def main(argv=None):
     (out / "runs.json").write_text(json.dumps(results, indent=1))
     (out / "summary.json").write_text(json.dumps({"args": vars(args), "rows": rows}, indent=1))
     md = table(rows)
+    if rows[0].get("state"):
+        md += "\n\nPer state key (rate_limit changes via a tool read, timeout and pool via user messages):\n\n" + \
+              state_table(rows)
     (out / "table.md").write_text(md + "\n")
     print(md)
 
