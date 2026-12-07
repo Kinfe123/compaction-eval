@@ -152,7 +152,7 @@ Pooled with the short gaps run (`results/gaps-short-w12k-haiku/`, 10 sessions, `
 | hybrid_ledger | 100% | 4/5 | 0/5 | 10/15 | 58.4 | $2.39 |
 | hybrid_ledger_slots | 100% | 5/5 | 0/5 | 10/15 | 60.2 | $2.52 |
 
-Stale 10/15 is one finding, not two: the whole shortfall is the rate_limit key. rate_limit is 0/5 on the stale probe, 0/5 new value and 0/5 override on every arm; timeout and pool are 5/5 each on every arm. Slots has the new rate value in context 5/5 and still answers it 0/5.
+Stale 10/15 is one finding, not two: the whole shortfall is the rate_limit key. rate_limit is 0/5 on the stale probe, 0/5 new value and 0/5 override on every arm; timeout and pool are 5/5 each on every arm. These rate_limit probes are asked once per session in one probe call (the new-value answer scores both override and new value; the old-value probe scores stale), so it is one behaviour counted three ways. Slots has the new rate value in context 5/5 and still answers it 0/5.
 
 | arm | key | old gone (probe NO) | new value (probe) | old gone (context) | new present (context) |
 |---|---|---|---|---|---|
