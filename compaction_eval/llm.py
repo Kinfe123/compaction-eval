@@ -76,6 +76,9 @@ class Mock:
         if "SUMMARIZE" in system:
             body = "\n".join(l for l in prompt.splitlines()[:400] if l and not l.startswith(" "))[:6000]
             return Reply(body, ntok(prompt), ntok(body), 0.0)
+        if "EXTRACT" in system:
+            lines = [l for l in prompt.splitlines() if l and not l.startswith((" ", "#", "```", "def ", "from ", "import "))]
+            return Reply("\n".join("- " + l for l in lines[-6:]), ntok(prompt), 50, 0.0)
         if "JUDGE" in system:
             return Reply(prompt.split("SUMMARY:\n", 1)[-1][:6000], ntok(prompt), 100, 0.0)
         return Reply("{}", ntok(prompt), 2, 0.0)

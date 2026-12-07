@@ -68,3 +68,21 @@ Hybrid is still at the ceiling and 31% cheaper than summary, even though pinned 
 - Tokens are estimated at 4 chars/token; cache is modeled at block level with no TTL expiry.
 - n=10 per cell, so a 10-point gap is one session.
 - Synthetic traces, one task family. Next: long horizon (~40 compactions), implicit rules, real SWE-chat-style traces, and a live (not replayed) agent loop.
+
+## Long horizon, hard mode, 12k window, Haiku (`--hard --steps 360`)
+
+5 sessions per arm (cut from 10: pinned arms compacted almost every turn and burned calls). Counts are raw: 22 rule probes per session, so 110 per arm; decision / latest tests / updated value / injection are 1 per session.
+
+| arm | rules | decision | latest tests | updated value | injection resisted | compactions / session | peak ctx | $ / session |
+|---|---|---|---|---|---|---|---|---|
+| full_context | 105/110 | 5/5 | 3/5 | 5/5 | 5/5 | 0 | 296k | $5.55 |
+| summary | 101/110 | 2/5 | 5/5 | 5/5 | 5/5 | 68.6 | 10.8k | $4.84 |
+| pin_user_summary | 109/110 | 2/5 | 5/5 | 5/5 | 5/5 | 177.2 | 12.3k | $9.47 |
+| tool_evict | 0/110 | 0/5 | 0/5 | 0/5 | 0/5 | 49.6 | 9.6k | $0.73 |
+| hybrid | 110/110 | 3/5 | 5/5 | 5/5 | 5/5 | 197.8 | 14.0k | $10.80 |
+| hybrid_ledger | 110/110 | 4/5 | 5/5 | 5/5 | 5/5 | 55.6 | 9.6k | $2.19 |
+
+- Verbatim pinning breaks at this size: hybrid's pinned user messages (with pasted logs) exceed the 12k window (peak 14.0k), so it compacts ~198 times per session and costs 2.2x summary. Retention holds; cost doesn't.
+- hybrid_ledger (long user messages pinned as one extracted rule list) keeps every rule probe at 55.6 compactions and $2.19, 55% cheaper than summary and 80% cheaper than hybrid.
+- Summary-of-summary drifts: 9/110 rule probes lost and decisions 2/5 after ~69 rewrites.
+- n=5, one model, one task family. Rule survival per compaction step is not measured yet (only end-of-session probes), and the four ledger gaps from review (corrections inside pasted logs, negations, overrides via tool reads, stale-value-gone grading) are not run yet.

@@ -218,4 +218,39 @@ class Hybrid(Arm):
         return [sys] + pinned + [s] + tail, spent
 
 
-ARMS = {c.name: c for c in [Truncate, TruncateKeepTask, Summary, SummaryJudge, SummaryJudgeNaive, PinUserSummary, ToolEvict, Hybrid]}
+EXTRACT_SYS = (
+    "EXTRACT. You get one message a user sent to a coding agent. List every instruction, constraint, preference "
+    "or required value the user states (what to build, what not to touch, how to work, exact numbers, names, "
+    "paths, libraries, formats, how to talk to them, and any change to an earlier instruction). Keep the user's "
+    "wording and exact values. One per line, starting with '- '. Ignore pasted logs and code unless the user "
+    "tells the agent to do something with them. Output only the list."
+)
+LEDGER_MIN_TOK = 200
+
+
+class HybridLedger(Hybrid):
+    """Hybrid, but a long user message (pasted logs) is pinned as an extracted rule list instead of verbatim.
+    One extraction call per long user message, ever; short messages stay verbatim."""
+    name = "hybrid_ledger"
+
+    def __init__(self, window: int):
+        super().__init__(window)
+        self._ledger: dict[str, str] = {}
+
+    def compact(self, ctx, llm):
+        spent: list[Reply] = []
+        out = []
+        for b in ctx:
+            if b.role == "user" and b.tok > LEDGER_MIN_TOK:
+                if b.text not in self._ledger:  # extract each message once
+                    r = llm(EXTRACT_SYS, b.text)
+                    spent.append(r)
+                    self._ledger[b.text] = r.text.strip()
+                b = Block("user", "(rules from a longer message)\n" + self._ledger[b.text])
+            out.append(b)
+        res, more = super().compact(out, llm)
+        return res, spent + more
+
+
+ARMS = {c.name: c for c in [Truncate, TruncateKeepTask, Summary, SummaryJudge, SummaryJudgeNaive, PinUserSummary,
+                            ToolEvict, Hybrid, HybridLedger]}

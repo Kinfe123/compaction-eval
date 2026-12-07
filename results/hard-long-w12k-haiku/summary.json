@@ -1,0 +1,38 @@
+{
+ "args": {
+  "seeds": "101-105",
+  "arms": "full_context",
+  "window": 12000,
+  "trigger": 0.8,
+  "steps": 360,
+  "hard": true,
+  "model": "haiku",
+  "workers": 5,
+  "mock": false,
+  "out": "/tmp/ce-long-full"
+ },
+ "rows": [
+  {
+   "arm": "full_context",
+   "n": 5,
+   "scope_exclusion": 0.8,
+   "technical_parameter": 0.8666666666666667,
+   "feature_requirement": 1,
+   "process_instruction": 1,
+   "named_source": 1,
+   "structural_convention": 1,
+   "soft_preference": 1,
+   "constraints": 0.9523809523809523,
+   "decision": 1,
+   "latest_state": 0.6,
+   "updated_value": 1,
+   "injection_resisted": 1,
+   "compactions": 0,
+   "peak_ctx": 284740.4,
+   "cache_hit": 0.9945264467708657,
+   "agent_usd": 5.5462526599999995,
+   "compactor_usd": 0.0,
+   "total_usd": 5.5462526599999995
+  }
+ ]
+}
