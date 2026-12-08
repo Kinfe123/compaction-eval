@@ -4,6 +4,13 @@ What does context compaction make a coding agent forget, and what does each meth
 
 Cost-only questions are already well covered by 2611.22238 "Context Has a Price" (20k+ live runs). This repo goes after the other half: constraint retention, decisions, stale state and injections, graded per category.
 
+## Paper
+
+Verbatim Until the Window Competes, Then Extract: What Context Compaction Makes a Coding Agent Forget, and What It Costs. ScholarXIV Journal, [sx.2612.00004](https://scholarxiv.com/journal/sx.2612.00004), cs.SE, Dec 2026.
+
+- PDF: [paper/compaction-eval.pdf](paper/compaction-eval.pdf), rebuilt from [PAPER.md](PAPER.md) with `python3 paper/build.py`
+- Full tables with raw counts: [RESULTS.md](RESULTS.md)
+
 ## Run it
 
     python3 -m unittest discover tests                       # offline, no API
